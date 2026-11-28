@@ -1,1 +1,1090 @@
-import{r as u,j as e}from"./teil-react.js";import{c as ke}from"./teil-reactdom.js";import{D as re,B as H,a as we}from"./teil-scanner.js";import"./teil-lib.js";const Z={green:0,orange:1,red:2},W={green:{word:"Unbedenklich",line:"Kein kritischer Inhaltsstoff gefunden."},orange:{word:"Selten",line:"Nur gelegentlich, nicht regelmäßig."},red:{word:"Meiden",line:"Nicht essen oder trinken."}},ue={S3:{label:"S3-Leitlinie Komplementärmedizin in der Behandlung onkologischer PatientInnen (Leitlinienprogramm Onkologie)",url:"https://www.leitlinienprogramm-onkologie.de/leitlinien/komplementaermedizin"},AGO:{label:"AGO Kommission Mamma, Empfehlungen 2026: Komplementäre Therapie",url:"https://www.ago-online.de/fileadmin/ago-online/Empfehlungen_2026/Englisch/AGO_2026E_24_Complementary_Therapy.pdf"},HUSS:{label:"Hussaarts et al. 2019, Cancers 11:403: Curcumin senkt Tamoxifen und Endoxifen",url:"https://www.mdpi.com/2072-6694/11/3/403"},GRAPE:{label:"Universität Liverpool, Cancer Drug Interactions: Tamoxifen und Grapefruit",url:"https://cancer-druginteractions.org/interactions/47146"},BERB:{label:"Guo et al. 2012, Eur J Clin Pharmacol: Berberin hemmt CYP2D6",url:"https://link.springer.com/article/10.1007/s00228-011-1108-2"},WCRF:{label:"World Cancer Research Fund: Empfehlungen für Menschen nach einer Krebserkrankung",url:"https://www.wcrf.org/preventing-cancer/cancer-prevention/our-cancer-prevention-recommendations/"},OFF:{label:"Produktdaten und Zutatenlisten aus Open Food Facts, einer offenen Datenbank",url:"https://world.openfoodfacts.org"},OWN:{label:"Eigene Ausschlüsse, in dieser App unter „Infos“ gewählt"}},xe={weizen:!1,huelsen:!1,nuesse:!1,fisch:!1,milch:!1},te=[{id:"weizen",label:"Weizen (auch Dinkel)",re:/weizen|dinkel|\bwheat\b|hartweizengriess|\bspelt\b|seitan/},{id:"huelsen",label:"Hülsenfrüchte (auch Soja, Erdnuss, Lupine)",re:/bohne|linse|erbse|lupine|\bsoja|\bsoy|tofu|edamame|tempeh|erdnuss|peanut|lentil|chickpea|\bbeans?\b|\bpeas?\b|hummus/,strip:/(kaffee|kakao|vanille|tonka|coffee|cocoa|vanilla)[\s-]?(bohne|bean)\w*|soja[\s-]*(lecithin|lezithin)|soy[\s-]*lecithin|zuckererbse/g,allergens:["en:peanuts","en:soybeans","en:lupin"]},{id:"nuesse",label:"Nüsse",re:/haselnuss|mandel|walnuss|cashew|pistazie|macadamia|pekannuss|paranuss|\bnuss|nusse\b|\bnuts?\b|hazelnut|almond|walnut/,strip:/muskatnuss|kokosnuss|kokos|nutmeg|coconut|erdnuss|peanut/g,allergens:["en:nuts"]},{id:"fisch",label:"Fisch",re:/fisch|lachs|thunfisch|hering|makrele|sardine|sardelle|kabeljau|seelachs|forelle|\bfish\b|anchov|salmon|\btuna\b/,allergens:["en:fish"]},{id:"milch",label:"Milch und Laktose",re:/milch|laktose|lactose|sahne|\bbutter|molke|\bmilk\b|\bcream\b|\bwhey\b|joghurt|quark|kase\b/,strip:/kokosmilch|mandelmilch|hafermilch|erdnussbutter|kakaobutter|sheabutter|coconut milk|cocoa butter/g,allergens:["en:milk"]}];function M(n){return n.toLowerCase().replace(/ß/g,"ss").normalize("NFD").replace(/[\u0300-\u036f]/g,"")}function ve(n){return n.replace(/(kann\s+)?spuren\s+(von|enthalten)[^.]*\.?/g," ").replace(/may contain[^.]*\.?/g," ")}function le(n){return(n||[]).map(s=>s.replace(/^[a-z]{2}:/,"").replace(/-/g," ")).join(" ; ")}function q(n){if(typeof n=="number"&&isFinite(n))return n;if(typeof n=="string"&&n.trim()!==""&&isFinite(Number(n)))return Number(n)}function je(n){return n.toLocaleString("de-DE",{maximumFractionDigits:1})}function U(n,s){return!!n&&n.some(t=>s.includes(t))}const Se=[{level:"red",title:"Grapefruit oder Verwandte",detail:"Grapefruit, Pomelo, Sweetie und Bitterorange hemmen das Enzym CYP3A4 im Darm. Das kann die Spiegel von Tamoxifen und seinen Wirkstoffen verändern. Fachquellen raten, sie während der Therapie ganz zu meiden; der Abstand zur Tabletteneinnahme hilft nicht, die Wirkung hält bis zu zwei Tage an. Süße Orangen und Mandarinen sind nicht betroffen.",source:"GRAPE",re:/grapefruit|pampelmuse|pomelo|sweetie|oroblanco|bitterorange|pomeranze|sevilla.?orange|seville orange|citrus paradisi|citrus maxima|citrus aurantium|bitter orange/},{level:"red",title:"Johanniskraut",detail:"Johanniskraut beschleunigt den Abbau vieler Arzneimittel. Die S3-Leitlinie warnt vor einer möglichen Wirkungsminderung von Tamoxifen. Das gilt für Tee, Saft und Kapseln.",source:"S3",re:/johanniskraut|hypericum|st\.? ?john/},{level:"red",title:"Pflanzenöstrogen-Konzentrat",detail:"Die AGO rät von Lebensmitteln oder Konzentraten mit 100 mg Isoflavonen pro Tag und mehr ab, die S3-Leitlinie empfiehlt Isoflavon-Präparate bei Brustkrebs nicht. Rotklee ist eine Isoflavon-Quelle; Hopfenextrakt ist ein ähnliches Pflanzenöstrogen-Konzentrat (übertragen, nicht eigens untersucht).",source:"AGO",re:/isoflavon|rotklee|trifolium pratense|red clover|hopfen.?extrakt|hop extract|prenylnaringenin/},{level:"red",title:"Berberin",detail:"Berberin hemmte in einer Studie am Menschen das Enzym CYP2D6 stark. Über CYP2D6 bildet der Körper aus Tamoxifen den eigentlichen Wirkstoff Endoxifen.",source:"BERB",re:/berberin/},{level:"red",title:"Ginseng",detail:"Die AGO rät ab: Ginseng beeinflusst Enzyme wie CYP3A4, über die auch Tamoxifen abgebaut wird.",source:"AGO",re:/ginseng|panax/},{level:"red",title:"Reishi (Ganoderma)",detail:"Die AGO rät ab: Reishi hemmt Enzyme wie CYP3A4, über die auch Tamoxifen abgebaut wird.",source:"AGO",re:/reishi|ganoderma|lackporling/},{level:"red",title:"Teufelskralle oder Cancer Bush",detail:"Die AGO rät von diesen Pflanzenpräparaten zur Rückfallvorbeugung ab.",source:"AGO",re:/teufelskralle|harpagophytum|sutherlandia|cancer bush/},{level:"red",title:"Piperin-Extrakt",detail:"Piperin verstärkte in einer Studie mit Tamoxifen-Patientinnen den Abfall des Wirkstoffs Endoxifen durch Curcumin auf minus 12 Prozent. Schwarzer Pfeffer als Gewürz fällt nicht darunter.",source:"HUSS",re:/piperin|bioperine/},{level:"orange",title:"Traubensilberkerze",detail:"Die AGO gibt keine allgemeine Empfehlung („nur im Einzelfall“). Nur nach Rücksprache mit dem Behandlungsteam verwenden.",source:"AGO",re:/traubensilberkerze|cimicifuga|black cohosh/},{level:"orange",title:"Rooibos",detail:"Die AGO bewertet Rooibos-Tee zur Rückfallvorbeugung mit „eher nicht“, bei schwacher Datenlage. Gelegentlich eine Tasse ist vertretbar.",source:"AGO",re:/rooibos|rotbusch|aspalathus/},{level:"orange",title:"Bergamotte",detail:"Bergamotte enthält Furanocumarine wie die Grapefruit. In Earl-Grey-Tee sind die Mengen gering, deshalb nur gelegentlich.",source:"GRAPE",re:/bergamott|bergamot/},{level:"orange",title:"Sternfrucht",detail:"Sternfrucht hemmt im Labor das Enzym CYP3A4 ähnlich wie Grapefruit. Daten am Menschen fehlen.",source:"GRAPE",re:/sternfrucht|karambol|carambol|star fruit/},{level:"orange",title:"Grüntee-Extrakt",detail:"Hoch dosierte Antioxidantien-Präparate empfiehlt die AGO nicht. Grüner Tee als Getränk fällt nicht darunter.",source:"AGO",re:/gruntee.?extrakt|gruner.?tee.?extrakt|green tea extract|egcg|epigallocatechin/},{level:"orange",title:"Wurst oder Schinken",detail:"Verarbeitetes Fleisch gilt als krebserregend. Der WCRF empfiehlt Menschen nach einer Krebserkrankung, wenig oder gar nichts davon zu essen. Mit Tamoxifen hat das nichts zu tun.",source:"WCRF",re:/wurst|wurstchen|salami|schinken|\bspeck|bacon|mortadella|leberkas|kassler|chorizo|pastrami|aufschnitt|sausage|\bham\b|cabanossi|mettwurst/}],I={level:"orange",title:"Rotes Fleisch",detail:"Der WCRF empfiehlt rotes Fleisch nur in Maßen, höchstens etwa 350 bis 500 g gegart pro Woche. Mit Tamoxifen hat das nichts zu tun.",source:"WCRF",re:/rindfleisch|schweinefleisch|lammfleisch|\brind\b|\bschwein|\blamm\b|\bbeef\b|\bpork\b|hackfleisch/},Ne=["en:dietary-supplements","en:food-supplements","en:vitamins","en:vitamin-supplements"],ye=["en:beverages","en:drinks","en:beverages-and-beverages-preparations"],Ae=["en:alcoholic-beverages","en:wines","en:beers","en:spirits","en:liqueurs","en:ciders","en:sparkling-wines","en:red-wines","en:white-wines","en:rose-wines","en:champagnes","en:cocktails"],V=/(^|[^h])wein\b|weinschorle|\bbier\b|pils\b|weizenbier|\bsekt\b|prosecco|champagner|likor|schnaps|wodka|vodka|whisk|\bgin\b|\brum\b|cognac|weinbrand|aperol|spritz\b|\bcider\b|radler|\bwine\b|\bbeer\b|liqueur/,Pe=/alkoholfrei|alcohol.?free|non.?alcoholic|entalkoholisiert|\b0[,.]0\s?%/;function Y(n,s){var z;const t=M([n.name,n.brand].filter(Boolean).join(" ")),a=n.ingredients?ve(M(n.ingredients)):"",m=M(le(n.ingredientsTags)),l=n.categoriesTags||[],c=M(le(l)),x=[t,a,m,c].join(" ; "),S=a.trim().length>3||(((z=n.ingredientsTags)==null?void 0:z.length)??0)>0,b=n.nutriments||{},h=[],g=d=>{h.some(o=>o.title===d.title)||h.push(d)},p=U(l,Ne)||/nahrungserganzungsmittel|food supplement|dietary supplement|kapseln|tabletten|presslinge|\bkapsel\b/.test(x),N=U(l,ye)||/\bsaft|saft\b|limonade|\bdrink|cola\b|getrank|nektar|smoothie|eistee|schorle|\bjuice|\bshot\b/.test(t);for(const d of Se)d.re.test(x)&&g({level:d.level,title:d.title,detail:d.detail,source:d.source});if(!h.some(d=>d.title==="Wurst oder Schinken")&&I.re.test(x)&&g({level:I.level,title:I.title,detail:I.detail,source:I.source}),/kurkuma|curcuma|turmeric|curcumin|gelbwurz|\be ?100\b/.test(x)){const d=p||/curcumin|extrakt|extract|kapsel|capsul|tablett/.test(t);g(d?{level:"red",title:"Curcumin-Präparat",detail:"Curcumin senkte in einer Studie mit Tamoxifen-Patientinnen die Spiegel von Tamoxifen und Endoxifen. Die AGO rät von Kurkuma-Präparaten ab.",source:"HUSS"}:{level:"orange",title:"Kurkuma",detail:"Als Gewürz in kleinen Mengen vertretbar. Hoch dosiertes Curcumin senkte in einer Studie die Tamoxifen-Wirkstoffspiegel, deshalb Kurkuma-Getränke und -Shots nur selten.",source:"HUSS"})}const O=x.replace(/soja[\s-]*(lecithin|lezithin|oel|ol\b|sauce|sosse)/g," ").replace(/soy[\s-]*(lecithin|oil|sauce)/g," ").replace(/soja\s*isoflavon\w*/g," ");/\bsoja|\bsoy|tofu|edamame|tempeh|\bmiso\b/.test(O)&&g({level:"orange",title:"Soja",detail:"Soja als Lebensmittel bewertet die AGO neutral. Übliche Mengen gelten als unbedenklich, große Mengen jeden Tag sollten Sie meiden. Sojalecithin und Sojaöl sind davon nicht betroffen.",source:"AGO"});const k=q(b.alcohol_100g)??q(b.alcohol)??q(b.alcohol_value),G=Pe.test(t)||k!==void 0&&k<=.5,v=U(l,Ae);k!==void 0&&k>1.2?g({level:"red",title:`Alkohol (${je(k)} % vol)`,detail:"Alkohol erhöht den Östrogenspiegel und das Rückfallrisiko. Die AGO empfiehlt weniger als 6 g Alkohol am Tag (etwa 60 ml Wein), der WCRF rät zu gar keinem Alkohol.",source:"AGO"}):G&&(v||V.test(t))?(k===void 0||k>0)&&g({level:"orange",title:"Alkoholfrei mit Restalkohol",detail:"Alkoholfreie Getränke enthalten oft bis 0,5 % Alkohol. Gelegentlich in Ordnung; „0,0 %“ ist die bessere Wahl.",source:"AGO"}):v||N&&V.test(t)||!S&&V.test(t)?g({level:"red",title:"Alkoholisches Getränk",detail:"Alkohol erhöht den Östrogenspiegel und das Rückfallrisiko. Die AGO empfiehlt weniger als 6 g Alkohol am Tag (etwa 60 ml Wein), der WCRF rät zu gar keinem Alkohol.",source:"AGO"}):V.test(a)&&g({level:"orange",title:"Alkoholische Zutat",detail:"Enthält Wein, Likör, Rum oder Ähnliches, meist in geringer Menge. Nur gelegentlich.",source:"AGO"}),p&&!h.some(d=>d.level==="red")&&g({level:"orange",title:"Nahrungsergänzungsmittel",detail:"Die AGO empfiehlt Vitamin-, Selen- und Antioxidantien-Präparate bei ausgewogener Ernährung nicht, Vitamin D nur nach Messung des Spiegels. Vor der Einnahme mit dem Behandlungsteam abstimmen.",source:"AGO"});for(const d of te){if(!s[d.id])continue;const o=d.strip?x.replace(d.strip," "):x;(d.re.test(o)||U(n.allergensTags,d.allergens||[]))&&g({level:"red",title:`Eigene Regel: ${d.label}`,detail:"Sie haben diese Zutat in den Infos ausgeschlossen.",source:"OWN"})}h.sort((d,o)=>Z[o.level]-Z[d.level]);const f=h.reduce((d,o)=>d===null||Z[o.level]>Z[d]?o.level:d,null);return S?f?{level:f,findings:h}:(h.push({level:"green",title:"Keine kritische Zutat gefunden",detail:"In der Zutatenliste steht nichts, was mit Tamoxifen oder dem Östrogenhaushalt zusammenhängt. Nährwerte, Zucker, Fett und Salz bewertet die App nicht.",source:n.manual?"AGO":"OFF"}),{level:"green",findings:h}):{level:f,findings:h,note:f?"Die Zutatenliste fehlt in der Datenbank. Bewertet wurden nur Name und Kategorie. Prüfen Sie die Zutaten auf der Packung oder legen Sie das Produkt mit seinen Zutaten selbst an.":"Die Zutatenliste fehlt in der Datenbank, deshalb ist keine sichere Bewertung möglich. Legen Sie das Produkt mit seinen Zutaten selbst an."}}const w="orange",j="red",D="Grapefruit und Verwandte",F="Pflanzenöstrogene",T="Abbau im Körper",B="Alkohol",J="Präparate",_="Fleisch und Wurst",X=[{name:"Grapefruit",group:D,level:j,source:"GRAPE",alias:"grapefruitsaft pampelmuse",why:"Hemmt das Enzym CYP3A4 und kann die Tamoxifen-Spiegel verändern. Während der Therapie ganz meiden, auch als Saft. Süße Orangen und Mandarinen sind nicht betroffen."},{name:"Pomelo",group:D,level:j,source:"GRAPE",alias:"pampelmuse",why:"Enthält dieselben Furanocumarine wie Grapefruit. Meiden."},{name:"Sweetie (Oroblanco)",group:D,level:j,source:"GRAPE",alias:"oroblanco",why:"Kreuzung aus Grapefruit und Pomelo mit denselben Inhaltsstoffen. Meiden."},{name:"Bitterorange, Pomeranze",group:D,level:j,source:"GRAPE",alias:"sevilla orange orangenmarmelade bitter marmelade",why:"Enthält Furanocumarine wie Grapefruit. Auch in englischer Orangenmarmelade („bitter orange“) enthalten. Die süße Orange ist unbedenklich."},{name:"Grapefruitsaft",group:D,level:j,source:"GRAPE",alias:"grapefruit nektar",why:"Hemmt CYP3A4 bis zu zwei Tage lang. Ein zeitlicher Abstand zur Tablette hilft nicht. Meiden."},{name:"Sternfrucht (Karambole)",group:D,level:w,source:"GRAPE",alias:"karambole carambola",why:"Hemmt im Labor CYP3A4 ähnlich wie Grapefruit, Daten am Menschen fehlen. Nur selten."},{name:"Bergamotte",group:D,level:w,source:"GRAPE",why:"Enthält Furanocumarine. Als Aroma in kleinen Mengen, nur gelegentlich."},{name:"Earl Grey",group:D,level:w,source:"GRAPE",alias:"tee bergamotte",why:"Enthält Bergamotte-Aroma mit geringen Mengen Furanocumarinen. Gelegentlich in Ordnung; anderer schwarzer Tee ist unbedenklich."},{name:"Rotklee- oder Isoflavon-Kapseln",group:F,level:j,source:"AGO",alias:"isoflavone rotklee soja kapseln klimakterium",why:"Konzentrierte Pflanzenöstrogene. Die AGO rät ab 100 mg Isoflavonen pro Tag ab, die S3-Leitlinie empfiehlt solche Präparate bei Brustkrebs nicht."},{name:"Hopfenextrakt, Hopfentee",group:F,level:j,source:"AGO",alias:"hopfen hop extract prenylnaringenin",why:"Hopfenextrakt ist ein Pflanzenöstrogen-Konzentrat. Die Bewertung der Isoflavon-Präparate ist übertragen, nicht eigens für Hopfen untersucht."},{name:"Tofu",group:F,level:w,source:"AGO",alias:"soja tempeh",why:"Soja als Lebensmittel bewertet die AGO neutral. Übliche Portionen sind vertretbar, nicht jeden Tag in großen Mengen."},{name:"Edamame, Sojabohnen",group:F,level:w,source:"AGO",alias:"soja sojabohne",why:"Natürliche Pflanzenöstrogene. Übliche Portionen sind vertretbar, nicht jeden Tag in großen Mengen."},{name:"Sojadrink",group:F,level:w,source:"AGO",alias:"sojamilch soja drink",why:"Soja als Lebensmittel: übliche Mengen sind vertretbar, nicht täglich in großen Mengen. Sojalecithin und Sojaöl sind unbedenklich."},{name:"Sojaeiweiß, Sojamehl",group:F,level:w,source:"AGO",alias:"sojaprotein soja eiweiss",why:"Konzentriertes Soja-Eiweiß bringt mehr Isoflavone pro Portion. Nicht täglich und nicht in großen Mengen."},{name:"Johanniskraut",group:T,level:j,source:"S3",alias:"johanniskraut tee hypericum",why:"Beschleunigt den Abbau von Tamoxifen und kann die Wirkung mindern. Meiden, auch als Tee."},{name:"Berberin, Goldsiegel",group:T,level:j,source:"BERB",alias:"goldenseal",why:"Hemmt CYP2D6, das Tamoxifen in den eigentlichen Wirkstoff Endoxifen umwandelt. Meiden."},{name:"Ginseng",group:T,level:j,source:"AGO",alias:"panax",why:"Beeinflusst Abbau-Enzyme wie CYP3A4. Die AGO rät ab."},{name:"Reishi",group:T,level:j,source:"AGO",alias:"ganoderma lackporling",why:"Hemmt CYP3A4. Die AGO rät ab. Andere Speisepilze sind unbedenklich."},{name:"Teufelskralle, Cancer Bush",group:T,level:j,source:"AGO",alias:"harpagophytum sutherlandia",why:"Von diesen Pflanzenpräparaten rät die AGO zur Rückfallvorbeugung ab."},{name:"Curcumin-Kapseln",group:T,level:j,source:"HUSS",alias:"kurkuma kapseln curcumin praparat",why:"Senkten in einer Studie die Spiegel von Tamoxifen und Endoxifen. Die AGO rät von Kurkuma-Präparaten ab."},{name:"Piperin-Extrakt",group:T,level:j,source:"HUSS",alias:"bioperine schwarzer pfeffer extrakt",why:"Verstärkte in einer Studie den Abfall des Wirkstoffs Endoxifen. Schwarzer Pfeffer als Gewürz fällt nicht darunter."},{name:"Kurkuma (Gewürz)",group:T,level:w,source:"HUSS",alias:"curcuma curry gelbwurz",why:"Als Gewürz in kleinen Mengen vertretbar. Nicht täglich in großen Mengen."},{name:"Kurkuma-Latte, Kurkuma-Shot",group:T,level:w,source:"HUSS",alias:"goldene milch ingwer shot",why:"Curcumin kann die Tamoxifen-Spiegel senken. Gelegentlich in Ordnung, nicht regelmäßig."},{name:"Grüntee-Extrakt",group:T,level:w,source:"AGO",alias:"egcg kapseln antioxidantien",why:"Hoch dosierte Antioxidantien-Präparate empfiehlt die AGO nicht. Grüner Tee als Getränk ist unbedenklich."},{name:"Traubensilberkerze",group:T,level:w,source:"AGO",alias:"cimicifuga black cohosh",why:"Nur im Einzelfall und nach Rücksprache mit dem Behandlungsteam."},{name:"Wein",group:B,level:j,source:"AGO",alias:"rotwein weisswein rose weinschorle",why:"Alkohol erhöht den Östrogenspiegel und das Rückfallrisiko. Die AGO empfiehlt weniger als 6 g Alkohol am Tag, der WCRF gar keinen."},{name:"Sekt, Prosecco",group:B,level:j,source:"AGO",alias:"champagner schaumwein",why:"Alkohol erhöht den Östrogenspiegel und das Rückfallrisiko."},{name:"Bier",group:B,level:j,source:"AGO",alias:"pils weizenbier radler",why:"Alkohol erhöht den Östrogenspiegel und das Rückfallrisiko. Bier enthält zusätzlich Hopfen."},{name:"Schnaps, Likör",group:B,level:j,source:"AGO",alias:"wodka whisky gin rum aperol cocktail",why:"Alkohol erhöht den Östrogenspiegel und das Rückfallrisiko."},{name:"Alkoholfreies Bier",group:B,level:w,source:"AGO",alias:"alkoholfrei",why:"Oft bis 0,5 % Restalkohol. Gelegentlich in Ordnung, „0,0 %“ ist besser."},{name:"Alkoholfreier Wein, Sekt",group:B,level:w,source:"AGO",alias:"alkoholfrei entalkoholisiert",why:"Oft bis 0,5 % Restalkohol. Gelegentlich in Ordnung, „0,0 %“ ist besser."},{name:"Vitamin D",group:J,level:w,source:"AGO",alias:"vitamin d3 cholecalciferol",why:"Die AGO empfiehlt Vitamin D nur nach Messung des Blutspiegels."},{name:"Multivitamin, Selen, Vitamin C oder E",group:J,level:w,source:"AGO",alias:"antioxidantien nahrungserganzung",why:"Bei ausgewogener Ernährung von der AGO nicht empfohlen. Vorher mit dem Behandlungsteam abstimmen."},{name:"Rooibos-Tee",group:J,level:w,source:"AGO",alias:"rotbusch rooibos",why:"Die AGO bewertet Rooibos mit „eher nicht“, bei schwacher Datenlage. Gelegentlich vertretbar."},{name:"Wurst, Salami",group:_,level:w,source:"WCRF",alias:"aufschnitt bratwurst wiener mettwurst",why:"Verarbeitetes Fleisch gilt als krebserregend. Der WCRF rät zu wenig oder gar nichts. Mit Tamoxifen hat das nichts zu tun."},{name:"Schinken, Speck",group:_,level:w,source:"WCRF",alias:"bacon kassler",why:"Verarbeitetes Fleisch gilt als krebserregend. Nur selten. Mit Tamoxifen hat das nichts zu tun."},{name:"Rindfleisch",group:_,level:w,source:"WCRF",alias:"steak hackfleisch",why:"Rotes Fleisch nur in Maßen, höchstens etwa 350 bis 500 g gegart pro Woche. Mit Tamoxifen hat das nichts zu tun."},{name:"Schweinefleisch",group:_,level:w,source:"WCRF",alias:"schnitzel kotelett",why:"Rotes Fleisch nur in Maßen. Mit Tamoxifen hat das nichts zu tun."},{name:"Lamm",group:_,level:w,source:"WCRF",why:"Rotes Fleisch nur in Maßen. Mit Tamoxifen hat das nichts zu tun."}];function Ge(n,s){const t=s(n).trim();if(!t)return[];const a=t.split(/\s+/);return X.filter(m=>{const l=s(m.name+" "+(m.alias||"")+" "+m.group);return a.every(c=>l.includes(c))}).slice(0,30)}const de="tam-own";function Oe(){try{const n=window.localStorage.getItem(de);if(!n)return[];const s=JSON.parse(n);return Array.isArray(s)?s.filter(t=>t&&typeof t.name=="string"&&typeof t.ingredients=="string"):[]}catch{return[]}}function Ee(n){try{window.localStorage.setItem(de,JSON.stringify(n))}catch{}}function he(){return"e"+Math.random().toString(36).slice(2,10)}const oe=n=>n.replace(/\D/g,"");function ze(n,s){const t=oe(s);if(t)return n.find(a=>!!a.code&&oe(a.code)===t)}function Ce(n,s,t){const a=t(s).trim();if(!a)return!1;const m=a.split(/\s+/),l=t([n.name,n.brand,n.code,n.ingredients].filter(Boolean).join(" "));return m.every(c=>l.includes(c))}function ie(n,s){return Y({name:n.name,brand:n.brand,ingredients:n.ingredients,manual:!0},s)}function ce(n,s){try{const t=window.localStorage.getItem(n);return t?JSON.parse(t):s}catch{return s}}function Q(n,s){try{window.localStorage.setItem(n,JSON.stringify(s))}catch{}}const me="code,product_name,product_name_de,generic_name_de,brands,quantity,ingredients_text,ingredients_text_de,ingredients_tags,categories_tags,allergens_tags,nutriments,image_front_small_url";function ee(n){return{name:n.product_name_de||n.product_name||n.generic_name_de||"Unbenanntes Produkt",brand:n.brands,ingredients:n.ingredients_text_de||n.ingredients_text,ingredientsTags:n.ingredients_tags,categoriesTags:n.categories_tags,allergensTags:n.allergens_tags,nutriments:n.nutriments}}async function Te(n){const s=`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(n)}.json?fields=${me}`,t=await fetch(s);if(t.status===404)return null;if(!t.ok)throw new Error("http");const a=await t.json();return a.status===1&&a.product?a.product:null}async function De(n){const s="https://world.openfoodfacts.org/cgi/search.pl?search_simple=1&json=1&page_size=20&lc=de&search_terms="+encodeURIComponent(n)+"&fields="+me,t=await fetch(s);if(!t.ok)throw new Error("http");return(await t.json()).products||[]}function ne(n,s){const t=[{level:n.level,title:n.name,detail:n.why,source:n.source}];let a=n.level;for(const m of n.personal||[])if(s[m]){const l=te.find(c=>c.id===m);t.unshift({level:"red",title:`Eigene Regel: ${l.label}`,detail:"Sie haben diese Zutat in den Infos ausgeschlossen.",source:"OWN"}),a="red"}return{level:a,findings:t}}const $=()=>Math.random().toString(36).slice(2,10);function se({level:n,size:s="large"}){const t=["red","orange","green"];return e.jsx("div",{className:`light light--${s}`,"aria-hidden":"true",children:t.map(a=>e.jsx("span",{className:`lamp lamp--${a} ${n===a?"is-on":""}`},a))})}function R({level:n}){return n?e.jsxs("span",{className:`chip chip--${n}`,children:[e.jsx("span",{className:"chip-dot","aria-hidden":"true"}),W[n].word]}):e.jsx("span",{className:"chip chip--none",children:"Unklar"})}function Re({r:n,onBack:s,onEditOwn:t}){const a=n.evaluation.level,m=u.useRef(null);return u.useEffect(()=>{var l;(l=m.current)==null||l.focus()},[n.id]),e.jsxs("section",{className:`result result--${a??"none"}`,"aria-labelledby":"result-title",children:[e.jsxs("div",{className:"result-head",children:[e.jsx(se,{level:a}),e.jsxs("div",{className:"result-verdict",children:[e.jsx("p",{className:"verdict-word",children:a?W[a].word:"Keine Bewertung"}),e.jsx("p",{className:"verdict-line",children:a?W[a].line:"Es fehlen Angaben zum Produkt."})]})]}),e.jsxs("div",{className:"result-product",children:[n.image&&e.jsx("img",{src:n.image,alt:"",className:"product-img"}),e.jsxs("div",{children:[e.jsx("h2",{id:"result-title",ref:m,tabIndex:-1,children:n.title}),n.subtitle&&e.jsx("p",{className:"muted",children:n.subtitle}),n.code&&e.jsxs("p",{className:"muted small",children:["Strichcode ",n.code]})]})]}),n.evaluation.note&&e.jsx("p",{className:"note",children:n.evaluation.note}),e.jsx("h3",{className:"section-title",children:"Begründung"}),e.jsx("ul",{className:"findings",children:n.evaluation.findings.map((l,c)=>e.jsxs("li",{className:`finding finding--${l.level}`,children:[e.jsxs("div",{className:"finding-top",children:[e.jsx("strong",{children:l.title}),e.jsx(R,{level:l.level})]}),e.jsx("p",{children:l.detail}),e.jsxs("p",{className:"source",children:["Quelle: ",ue[l.source].label]})]},c))}),e.jsx("p",{className:"disclaimer small",children:"Die Ampel ersetzt keine ärztliche Beratung. Bei Präparaten, Tees und Nahrungsergänzung fragen Sie Ihre Onkologin, Ihren Onkologen oder die Apotheke."}),n.ownId&&e.jsx("button",{type:"button",className:"btn btn--secondary btn--wide",onClick:()=>t(n.ownId),children:"Eigenes Produkt bearbeiten"}),e.jsx("button",{type:"button",className:"btn btn--primary btn--wide",onClick:s,children:"Nächstes Produkt prüfen"})]})}function Fe({onCode:n,busy:s,error:t,notFoundCode:a,onCreateOwn:m}){const l=u.useRef(null),c=u.useRef(null),x=u.useRef(null),[S,b]=u.useState(!1),[h,g]=u.useState(""),[p,N]=u.useState(""),[O,k]=u.useState(""),G=u.useRef(null);if(!G.current){const o=new Map;o.set(re.POSSIBLE_FORMATS,[H.EAN_13,H.EAN_8,H.UPC_A,H.UPC_E]),o.set(re.TRY_HARDER,!0),G.current=new we(o)}const v=()=>{var o;(o=c.current)==null||o.stop(),c.current=null,b(!1)};u.useEffect(()=>v,[]);const f=async()=>{var o;if(g(""),k(""),!((o=navigator.mediaDevices)!=null&&o.getUserMedia)){g("Die Kamera lässt sich hier nicht starten. Nutzen Sie „Foto aufnehmen“ oder tippen Sie die Nummer ein.");return}try{b(!0),c.current=await G.current.decodeFromConstraints({video:{facingMode:{ideal:"environment"}},audio:!1},l.current,(E,C,r)=>{var y;E&&(r.stop(),c.current=null,b(!1),"vibrate"in navigator&&((y=navigator.vibrate)==null||y.call(navigator,60)),n(E.getText()))})}catch{b(!1),g("Kein Kamerazugriff. Erlauben Sie die Kamera in den Browser-Einstellungen oder nutzen Sie „Foto aufnehmen“.")}},z=async o=>{var r;const E=(r=o.target.files)==null?void 0:r[0];if(o.target.value="",!E)return;v(),k("Strichcode wird im Foto gesucht …");const C=URL.createObjectURL(E);try{const y=await G.current.decodeFromImageUrl(C);k(""),n(y.getText())}catch{k("Im Foto war kein Strichcode lesbar. Fotografieren Sie ihn näher und gerade, oder legen Sie das Produkt unter „Eigene“ selbst an.")}finally{URL.revokeObjectURL(C)}},d=()=>{const o=p.replace(/\D/g,"");if(o.length<8){k("Bitte die vollständige Nummer unter dem Strichcode eingeben (8 bis 14 Ziffern).");return}k(""),n(o)};return e.jsxs("section",{"aria-labelledby":"scan-title",children:[e.jsx("h2",{id:"scan-title",className:"screen-title",children:"Produkt scannen"}),e.jsxs("div",{className:`viewfinder ${S?"is-live":""}`,children:[e.jsx("video",{ref:l,muted:!0,playsInline:!0,"aria-label":"Kamerabild"}),!S&&e.jsxs("div",{className:"viewfinder-idle",children:[e.jsx(se,{level:null,size:"small"}),e.jsx("p",{children:"Halten Sie den Strichcode auf der Packung vor die Kamera."})]}),S&&e.jsx("span",{className:"scanline","aria-hidden":"true"})]}),e.jsxs("div",{className:"actions",children:[S?e.jsx("button",{type:"button",className:"btn btn--secondary",onClick:v,children:"Kamera beenden"}):e.jsx("button",{type:"button",className:"btn btn--primary",onClick:f,disabled:s,children:"Kamera starten"}),e.jsx("button",{type:"button",className:"btn btn--secondary",onClick:()=>{var o;return(o=x.current)==null?void 0:o.click()},disabled:s,children:"Foto aufnehmen"}),e.jsx("input",{ref:x,type:"file",accept:"image/*",capture:"environment",hidden:!0,onChange:z})]}),s&&e.jsx("p",{className:"status",role:"status",children:"Produkt wird nachgeschlagen …"}),(h||O||t)&&e.jsx("p",{className:"status status--warn",role:"status",children:t||h||O}),a&&e.jsx("button",{type:"button",className:"btn btn--secondary btn--wide",onClick:()=>m(a),children:"Dieses Produkt jetzt selbst anlegen"}),e.jsxs("div",{className:"field",children:[e.jsx("label",{htmlFor:"manual",children:"Nummer unter dem Strichcode"}),e.jsxs("div",{className:"inline",children:[e.jsx("input",{id:"manual",inputMode:"numeric",autoComplete:"off",placeholder:"z. B. 4001234567890",value:p,onChange:o=>N(o.target.value),onKeyDown:o=>o.key==="Enter"&&d()}),e.jsx("button",{type:"button",className:"btn btn--primary",onClick:d,disabled:s,children:"Prüfen"})]})]}),e.jsx("p",{className:"note small",children:"Ihre eigenen Produkte prüft die App zuerst. Erst wenn dort kein Strichcode passt, fragt sie die offene Produktdatenbank."}),!1]})}function Be({settings:n,own:s,onFood:t,onProduct:a,onOwn:m,onIngredients:l}){const[c,x]=u.useState(""),[S,b]=u.useState(null),[h,g]=u.useState("idle"),[p,N]=u.useState(""),[O,k]=u.useState(""),[G,v]=u.useState(""),[f,z]=u.useState(!1),d=Ge(c,M),o=c.trim()?s.filter(r=>Ce(r,c,M)):[],E=async()=>{g("loading");try{b(await De(c)),g("idle")}catch{g("error")}},C=Array.from(new Set(X.map(r=>r.group)));return e.jsxs("section",{"aria-labelledby":"search-title",children:[e.jsx("h2",{id:"search-title",className:"screen-title",children:"Lebensmittel suchen"}),e.jsxs("div",{className:"field",children:[e.jsx("label",{htmlFor:"q",children:"Name des Lebensmittels oder Getränks"}),e.jsx("input",{id:"q",type:"search",autoComplete:"off",placeholder:"z. B. Grapefruit, Soja, Bier",value:c,onChange:r=>{x(r.target.value),b(null)}})]}),c.trim()&&e.jsxs(e.Fragment,{children:[o.length>0&&e.jsxs(e.Fragment,{children:[e.jsx("h3",{className:"section-title",children:"Ihre eigenen Produkte"}),e.jsx("ul",{className:"list","aria-label":"Treffer aus den eigenen Produkten",children:o.map(r=>e.jsx("li",{children:e.jsxs("button",{type:"button",className:"row",onClick:()=>m(r),children:[e.jsxs("span",{className:"row-main",children:[e.jsx("span",{className:"row-title",children:r.name}),e.jsx("span",{className:"row-sub",children:[r.brand,r.code].filter(Boolean).join(" · ")||"Eigenes Produkt"})]}),e.jsx(R,{level:ie(r,n).level})]})},r.id))})]}),e.jsx("ul",{className:"list","aria-label":"Treffer aus der Lebensmittelliste",children:d.map(r=>{const y=ne(r,n);return e.jsx("li",{children:e.jsxs("button",{type:"button",className:"row",onClick:()=>t(r),children:[e.jsxs("span",{className:"row-main",children:[e.jsx("span",{className:"row-title",children:r.name}),e.jsx("span",{className:"row-sub",children:r.group})]}),e.jsx(R,{level:y.level})]})},r.name)})}),!d.length&&!o.length&&e.jsx("p",{className:"muted",children:"Nicht in der Liste. Dort stehen nur Lebensmittel und Getränke, die mit Tamoxifen oder dem Östrogenhaushalt zusammenhängen. Fehlt ein Produkt, legen Sie es unter „Eigene“ mit seiner Zutatenliste an."}),c.trim().length>=3&&e.jsx("button",{type:"button",className:"btn btn--secondary btn--wide",onClick:E,disabled:h==="loading",children:h==="loading"?"Suche läuft …":`„${c.trim()}“ in der Produktdatenbank suchen`}),h==="error"&&e.jsx("p",{className:"status status--warn",children:"Die Produktdatenbank ist gerade nicht erreichbar. Bitte später erneut versuchen."}),S&&e.jsxs("ul",{className:"list","aria-label":"Treffer aus der Produktdatenbank",children:[S.length===0&&e.jsx("li",{className:"muted",children:"Keine Produkte gefunden."}),S.map((r,y)=>{const K=Y(ee(r),n);return e.jsx("li",{children:e.jsxs("button",{type:"button",className:"row",onClick:()=>a(r),children:[e.jsxs("span",{className:"row-main",children:[e.jsx("span",{className:"row-title",children:ee(r).name}),e.jsx("span",{className:"row-sub",children:[r.brands,r.quantity].filter(Boolean).join(", ")})]}),e.jsx(R,{level:K.level})]})},(r.code||"")+y)})]})]}),!c.trim()&&e.jsxs(e.Fragment,{children:[e.jsx("p",{className:"muted small",children:"In der Liste stehen nur Lebensmittel und Getränke mit Bezug zu Tamoxifen oder zum Östrogenhaushalt. Lebensmittel, die nur einer gesunden Ernährung dienen, fehlen bewusst."}),e.jsx("div",{className:"browse",children:C.map(r=>e.jsxs("details",{children:[e.jsx("summary",{children:r}),e.jsx("ul",{className:"list",children:X.filter(y=>y.group===r).map(y=>e.jsx("li",{children:e.jsxs("button",{type:"button",className:"row",onClick:()=>t(y),children:[e.jsx("span",{className:"row-main",children:e.jsx("span",{className:"row-title",children:y.name})}),e.jsx(R,{level:ne(y,n).level})]})},y.name))})]},r))})]}),e.jsxs("div",{className:"card",children:[e.jsx("h3",{className:"section-title",children:"Zutatenliste prüfen"}),e.jsx("p",{className:"muted small",children:"Für Produkte, die in keiner Datenbank stehen: Zutaten von der Packung abtippen oder einfügen."}),e.jsxs("div",{className:"field",children:[e.jsx("label",{htmlFor:"ing-name",children:"Produktname"}),e.jsx("input",{id:"ing-name",value:p,onChange:r=>N(r.target.value),placeholder:"z. B. Früchtetee Sommer"})]}),e.jsxs("div",{className:"field",children:[e.jsx("label",{htmlFor:"ing-text",children:"Zutaten"}),e.jsx("textarea",{id:"ing-text",rows:4,value:O,onChange:r=>k(r.target.value),placeholder:"z. B. Hibiskus, Apfelstücke, Grapefruitschale, Aroma","aria-describedby":G?"ing-err":void 0})]}),e.jsxs("label",{className:"check",children:[e.jsx("input",{type:"checkbox",checked:f,onChange:r=>z(r.target.checked)}),e.jsx("span",{className:"check-box","aria-hidden":"true"}),e.jsx("span",{children:"Als eigenes Produkt merken"})]}),G&&e.jsx("p",{id:"ing-err",className:"status status--warn",children:G}),e.jsx("button",{type:"button",className:"btn btn--primary btn--wide",onClick:()=>{if(O.trim().length<3){v("Bitte mindestens eine Zutat eintragen.");return}if(f&&p.trim().length<2){v("Zum Merken bitte einen Produktnamen eintragen.");return}v(""),l(p.trim()||"Eigene Zutatenliste",O.trim(),f)},children:"Zutaten bewerten"})]})]})}function Me({draft:n,initialCode:s,onSave:t,onCancel:a,onDelete:m}){const[l,c]=u.useState((n==null?void 0:n.name)??""),[x,S]=u.useState((n==null?void 0:n.brand)??""),[b,h]=u.useState((n==null?void 0:n.code)??s),[g,p]=u.useState((n==null?void 0:n.ingredients)??""),[N,O]=u.useState(""),[k,G]=u.useState(!1),v=f=>{if(f.preventDefault(),l.trim().length<2){O("Bitte den Produktnamen eintragen.");return}if(g.trim().length<3){O("Bitte die Zutatenliste von der Packung eintragen. Ohne sie kann die Ampel nichts prüfen.");return}O(""),t({id:(n==null?void 0:n.id)??he(),name:l.trim(),brand:x.trim()||void 0,code:b.replace(/\D/g,"")||void 0,ingredients:g.trim(),at:(n==null?void 0:n.at)??Date.now()})};return e.jsxs("form",{className:"card own-form",onSubmit:v,"aria-labelledby":"own-form-title",children:[e.jsx("h3",{id:"own-form-title",className:"section-title",children:n?"Produkt bearbeiten":"Neues Produkt"}),e.jsxs("div",{className:"field",children:[e.jsx("label",{htmlFor:"own-name",children:"Produktname"}),e.jsx("input",{id:"own-name",value:l,onChange:f=>c(f.target.value),placeholder:"z. B. Haferdrink Natur",autoComplete:"off"})]}),e.jsxs("div",{className:"field",children:[e.jsx("label",{htmlFor:"own-brand",children:"Marke (optional)"}),e.jsx("input",{id:"own-brand",value:x,onChange:f=>S(f.target.value),placeholder:"z. B. Alnatura",autoComplete:"off"})]}),e.jsxs("div",{className:"field",children:[e.jsx("label",{htmlFor:"own-code",children:"Strichcode (optional)"}),e.jsx("input",{id:"own-code",value:b,onChange:f=>h(f.target.value),placeholder:"Ziffern unter dem Strichcode",inputMode:"numeric",autoComplete:"off"})]}),e.jsxs("div",{className:"field",children:[e.jsx("label",{htmlFor:"own-ingredients",children:"Zutaten von der Packung"}),e.jsx("textarea",{id:"own-ingredients",rows:5,value:g,onChange:f=>p(f.target.value),placeholder:"Zutatenliste abtippen oder einfügen, z. B. Wasser, Hafer 12 %, Sonnenblumenöl, Salz","aria-describedby":N?"own-err":"own-hint"}),e.jsx("p",{id:"own-hint",className:"muted small",children:"Die Zutatenliste steht klein unter der Nährwerttabelle. Je vollständiger sie ist, desto sicherer die Bewertung."})]}),N&&e.jsx("p",{id:"own-err",className:"status status--warn",children:N}),e.jsx("button",{type:"submit",className:"btn btn--primary btn--wide",children:"Speichern und prüfen"}),e.jsx("button",{type:"button",className:"btn btn--secondary btn--wide",onClick:a,children:"Abbrechen"}),n&&(k?e.jsxs("div",{className:"confirm",role:"alertdialog","aria-label":"Produkt löschen",children:[e.jsx("p",{children:"Dieses Produkt löschen?"}),e.jsxs("div",{className:"inline",children:[e.jsx("button",{type:"button",className:"btn btn--danger",onClick:()=>m(n.id),children:"Löschen"}),e.jsx("button",{type:"button",className:"btn btn--secondary",onClick:()=>G(!1),children:"Abbrechen"})]})]}):e.jsx("button",{type:"button",className:"btn btn--secondary btn--wide",onClick:()=>G(!0),children:"Produkt löschen"}))]})}function Le({items:n,settings:s,draft:t,initialCode:a,onNew:m,onEdit:l,onSave:c,onDelete:x,onCancel:S,onOpen:b}){return t!==null?e.jsxs("section",{"aria-label":"Produkt anlegen",children:[e.jsx("h2",{className:"screen-title",children:"Eigene Produkte"}),e.jsx(Me,{draft:t==="new"?null:t,initialCode:a,onSave:c,onCancel:S,onDelete:x},t==="new"?"neu-"+a:t.id)]}):e.jsxs("section",{"aria-labelledby":"own-title",children:[e.jsx("h2",{id:"own-title",className:"screen-title",children:"Eigene Produkte"}),e.jsx("p",{className:"muted",children:"Legen Sie hier an, was Sie regelmäßig kaufen. Danach genügt beim Scannen der Strichcode: die App prüft Ihre Liste vor der allgemeinen Datenbank."}),e.jsx("button",{type:"button",className:"btn btn--primary btn--wide",onClick:m,children:"Produkt anlegen"}),n.length===0?e.jsx("p",{className:"note",children:"Noch kein eigenes Produkt. Name und Zutatenliste genügen; den Strichcode können Sie zusätzlich eintragen."}):e.jsx("ul",{className:"list own-list",children:n.map(h=>e.jsxs("li",{className:"own-item",children:[e.jsxs("button",{type:"button",className:"row",onClick:()=>b(h),children:[e.jsxs("span",{className:"row-main",children:[e.jsx("span",{className:"row-title",children:h.name}),e.jsx("span",{className:"row-sub",children:[h.brand,h.code].filter(Boolean).join(" · ")||"Ohne Strichcode"})]}),e.jsx(R,{level:ie(h,s).level})]}),e.jsx("button",{type:"button",className:"btn btn--secondary own-edit",onClick:()=>l(h),children:"Ändern"})]},h.id))}),e.jsx("p",{className:"note small",children:"Eigene Produkte bleiben auf diesem Gerät gespeichert, wie der Verlauf. Eine Sicherung gibt es nicht; nach dem Löschen der Websitedaten sind sie weg."})]})}function Ie({items:n,onOpen:s,onClear:t}){const[a,m]=u.useState(!1);return e.jsxs("section",{"aria-labelledby":"hist-title",children:[e.jsx("h2",{id:"hist-title",className:"screen-title",children:"Verlauf"}),!n.length&&e.jsx("p",{className:"muted",children:"Noch nichts geprüft. Gescannte und gesuchte Produkte erscheinen hier."}),e.jsx("ul",{className:"list",children:n.map(l=>e.jsx("li",{children:e.jsxs("button",{type:"button",className:"row",onClick:()=>s(l),children:[e.jsxs("span",{className:"row-main",children:[e.jsx("span",{className:"row-title",children:l.title}),e.jsx("span",{className:"row-sub",children:new Date(l.at).toLocaleString("de-DE",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})})]}),e.jsx(R,{level:l.evaluation.level})]})},l.id))}),n.length>0&&(a?e.jsxs("div",{className:"confirm",role:"alertdialog","aria-label":"Verlauf löschen",children:[e.jsx("p",{children:"Den gesamten Verlauf löschen?"}),e.jsxs("div",{className:"inline",children:[e.jsx("button",{type:"button",className:"btn btn--danger",onClick:()=>{t(),m(!1)},children:"Löschen"}),e.jsx("button",{type:"button",className:"btn btn--secondary",onClick:()=>m(!1),children:"Abbrechen"})]})]}):e.jsx("button",{type:"button",className:"btn btn--secondary btn--wide",onClick:()=>m(!0),children:"Verlauf löschen"}))]})}function _e({settings:n,setSettings:s}){return e.jsxs("section",{"aria-labelledby":"info-title",children:[e.jsx("h2",{id:"info-title",className:"screen-title",children:"So bewertet die Ampel"}),e.jsx("ul",{className:"legend",children:["green","orange","red"].map(t=>e.jsxs("li",{className:`legend-row legend--${t}`,children:[e.jsx("span",{className:"chip-dot","aria-hidden":"true"}),e.jsxs("span",{children:[e.jsxs("strong",{children:[W[t].word,":"]})," ",W[t].line]})]},t))}),e.jsx("h3",{className:"section-title",children:"Was geprüft wird"}),e.jsx("p",{className:"small",children:"Rot sind Stoffe, die Tamoxifen abschwächen oder die Wirkstoffspiegel verändern, und alles, wovon die Fachgesellschaften bei Brustkrebs abraten: Grapefruit und Verwandte, Johanniskraut, Curcumin-Präparate, Isoflavon- und Rotklee-Konzentrate, Berberin, Ginseng, Reishi, Teufelskralle und Alkohol. Orange sind Lebensmittel, die nur in Maßen empfohlen werden, etwa Soja, Wurst, rotes Fleisch, Kurkuma als Getränk, Rooibos und Nahrungsergänzungsmittel. Das Gesamturteil richtet sich nach dem strengsten Befund."}),e.jsx("p",{className:"small",children:"Eine allgemeine Nährwertbewertung nimmt die App nicht vor. Zucker, Fett, Salz und der Nutri-Score bleiben außen vor, weil sie mit Tamoxifen und dem Östrogenhaushalt nichts zu tun haben. Aus demselben Grund enthält die eingebaute Liste keine Lebensmittel, die nur einer gesunden Ernährung dienen, etwa Obst, Gemüse, Getreide, Milchprodukte und Fisch."}),e.jsx("h3",{className:"section-title",children:"Eigene Produkte"}),e.jsx("p",{className:"small",children:"Unter „Eigene“ legen Sie Produkte mit ihrer Zutatenliste an. Die App bewertet sie nach denselben Regeln und prüft sie beim Scannen vor der allgemeinen Datenbank. Alles bleibt auf diesem Gerät."}),e.jsxs("fieldset",{className:"card",children:[e.jsx("legend",{className:"section-title",children:"Eigene Ausschlüsse"}),e.jsx("p",{className:"muted small",children:"Was Sie hier wählen, zeigt die Ampel zusätzlich rot."}),te.map(t=>e.jsxs("label",{className:"check",children:[e.jsx("input",{type:"checkbox",checked:n[t.id],onChange:a=>s({...n,[t.id]:a.target.checked})}),e.jsx("span",{className:"check-box","aria-hidden":"true"}),e.jsx("span",{children:t.label})]},t.id))]}),e.jsx("h3",{className:"section-title",children:"Quellen"}),e.jsx("ul",{className:"sources",children:Object.entries(ue).filter(([t])=>t!=="OWN").map(([t,a])=>e.jsx("li",{children:a.url?e.jsx("a",{href:a.url,children:a.label}):a.label},t))}),e.jsx("p",{className:"note small",children:"Die Ampel ersetzt keine ärztliche Beratung. Sie prüft Zutatenlisten auf bekannte Stichwörter und kann Fehler in den Produktdaten nicht erkennen. Produktdaten stammen aus Open Food Facts, einer offenen Datenbank, die Freiwillige pflegen. Die App speichert Verlauf, eigene Produkte und Einstellungen nur auf diesem Gerät."})]})}function We(){const[n,s]=u.useState("scan"),[t,a]=u.useState(()=>({...xe,...ce("tam-settings",{})})),[m,l]=u.useState(()=>ce("tam-history",[])),[c,x]=u.useState(()=>Oe()),[S,b]=u.useState(null),[h,g]=u.useState(""),[p,N]=u.useState(null),[O,k]=u.useState(!1),[G,v]=u.useState(""),[f,z]=u.useState(null),d=i=>{a(i),Q("tam-settings",i)},o=i=>{x(i),Ee(i)},E=i=>{N(i),l(P=>{const A=[i,...P.filter(L=>!(L.title===i.title&&L.code===i.code))].slice(0,60);return Q("tam-history",A),A}),window.scrollTo({top:0})},C=i=>{E({id:$(),ownId:i.id,title:i.name,subtitle:i.brand?`Eigenes Produkt · ${i.brand}`:"Eigenes Produkt",code:i.code,evaluation:ie(i,t),at:Date.now()})},r=(i,P)=>{const A=ee(i);E({id:$(),title:A.name,subtitle:[i.brands,i.quantity].filter(Boolean).join(", ")||void 0,image:i.image_front_small_url,code:P||i.code,evaluation:Y(A,t),at:Date.now()})},y=async i=>{v(""),z(null);const P=ze(c,i);if(P){C(P);return}k(!0);try{const A=await Te(i);A?r(A,i):(z(i),v(`Das Produkt ${i} steht nicht in der Datenbank.`))}catch{v("Die Produktdatenbank ist nicht erreichbar. Prüfen Sie die Internetverbindung.")}finally{k(!1)}},K=i=>{g(i),b("new"),N(null),v(""),z(null),s("own"),window.scrollTo({top:0})},ae=i=>{const P=c.find(A=>A.id===i);P&&(g(""),b(P),N(null),s("own"),window.scrollTo({top:0}))},ge=i=>{const P=c.some(A=>A.id===i.id);o(P?c.map(A=>A.id===i.id?i:A):[i,...c]),b(null),C(i)},be=i=>{o(c.filter(P=>P.id!==i)),b(null),(p==null?void 0:p.ownId)===i&&N(null)},pe=i=>{N(null),v(""),z(null),b(null),s(i)},fe=[{id:"scan",label:"Scannen"},{id:"search",label:"Suchen"},{id:"own",label:"Eigene"},{id:"history",label:"Verlauf"},{id:"info",label:"Infos"}];return e.jsxs("div",{className:"app",children:[e.jsx("header",{className:"top",children:e.jsxs("div",{className:"brand",children:[e.jsx(se,{level:(p==null?void 0:p.evaluation.level)??null,size:"small"}),e.jsxs("div",{children:[e.jsx("h1",{children:"Tamoxifen-Ampel"}),e.jsx("p",{children:"Was Tamoxifen und Östrogen betrifft"})]})]})}),e.jsx("main",{className:"main",children:p?e.jsx(Re,{r:p,onBack:()=>N(null),onEditOwn:ae}):e.jsxs(e.Fragment,{children:[n==="scan"&&e.jsx(Fe,{onCode:y,busy:O,error:G,notFoundCode:f,onCreateOwn:K}),n==="search"&&e.jsx(Be,{settings:t,own:c,onFood:i=>E({id:$(),title:i.name,subtitle:i.group,evaluation:ne(i,t),at:Date.now()}),onProduct:i=>r(i),onOwn:i=>C(i),onIngredients:(i,P,A)=>{if(A){const L={id:he(),name:i,ingredients:P,at:Date.now()};o([L,...c]),C(L);return}E({id:$(),title:i,subtitle:"Eigene Zutatenliste",evaluation:Y({name:i,ingredients:P,manual:!0},t),at:Date.now()})}}),n==="own"&&e.jsx(Le,{items:c,settings:t,draft:S,initialCode:h,onNew:()=>K(""),onEdit:i=>ae(i.id),onSave:ge,onDelete:be,onCancel:()=>b(null),onOpen:i=>C(i)}),n==="history"&&e.jsx(Ie,{items:m,onOpen:i=>N(i),onClear:()=>{l([]),Q("tam-history",[])}}),n==="info"&&e.jsx(_e,{settings:t,setSettings:d})]})}),e.jsx("nav",{className:"tabs","aria-label":"Bereiche",children:fe.map(i=>e.jsxs("button",{type:"button",className:`tab ${n===i.id&&!p?"is-active":""}`,"aria-current":n===i.id&&!p?"page":void 0,onClick:()=>pe(i.id),children:[e.jsx("span",{className:`tab-mark tab-mark--${i.id}`,"aria-hidden":"true"}),i.label]},i.id))})]})}ke(document.getElementById("root")).render(e.jsx(u.StrictMode,{children:e.jsx(We,{})}));
+// app.js - Oberfläche der EC-Ampel
+import {
+  QUELLEN,
+  STUFEN,
+  EIGENE_AUSSCHLUESSE,
+  LEBENSMITTEL,
+  GRUPPEN,
+  STANDARD_EINSTELLUNGEN,
+  ZYKLUS_LAENGEN
+} from "./daten.js";
+import {
+  produktBewerten,
+  lebensmittelBewerten,
+  lebensmittelSuchen,
+  eigenesProduktPasst,
+  zyklusPhase,
+  stufeWort,
+  quellenLabel
+} from "./regeln.js";
+
+const SPEICHER = {
+  einstellungen: "ec-settings",
+  verlauf: "ec-history",
+  eigene: "ec-own",
+  zyklus: "ec-cycle"
+};
+
+const state = {
+  tab: "scan",
+  einstellungen: laden(SPEICHER.einstellungen, { ...STANDARD_EINSTELLUNGEN }),
+  verlauf: laden(SPEICHER.verlauf, []),
+  eigene: laden(SPEICHER.eigene, []),
+  zyklus: laden(SPEICHER.zyklus, { start: "", nummer: 1, laenge: 21 }),
+  result: null,
+  suche: "",
+  offTreffer: null,
+  offStatus: "idle",
+  offFehler: "",
+  entwurf: null,
+  startCode: "",
+  scanLaeuft: false,
+  scanFehler: "",
+  codeEingabe: "",
+  codeFehler: "",
+  nichtGefunden: null,
+  zutatenName: "",
+  zutatenText: "",
+  zutatenMerken: false,
+  zutatenFehler: "",
+  loeschenBestaetigen: false
+};
+
+let videoEl = null;
+let detektor = null;
+let erkennungLaeuft = false;
+
+/* ---------- Speicher ---------- */
+
+function laden(schluessel, standard) {
+  try {
+    const roh = window.localStorage.getItem(schluessel);
+    if (!roh) return standard;
+    return JSON.parse(roh);
+  } catch (e) {
+    return standard;
+  }
+}
+
+function sichern(schluessel, wert) {
+  try {
+    window.localStorage.setItem(schluessel, JSON.stringify(wert));
+  } catch (e) {
+    /* Speicher voll oder gesperrt */
+  }
+}
+
+/* ---------- Hilfen ---------- */
+
+function esc(text) {
+  return String(text == null ? "" : text).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+function neueId() {
+  return "r" + Math.random().toString(36).slice(2, 10);
+}
+
+function phaseJetzt() {
+  return zyklusPhase(state.zyklus);
+}
+
+/* ---------- Bausteine ---------- */
+
+function ampel(level, groesse) {
+  const lampen = ["red", "orange", "green"]
+    .map((l) => '<span class="lamp lamp--' + l + (level === l ? " is-on" : "") + '"></span>')
+    .join("");
+  return '<div class="light light--' + (groesse || "large") + '" aria-hidden="true">' + lampen + "</div>";
+}
+
+function chip(level) {
+  if (!level) return '<span class="chip chip--none">Unklar</span>';
+  return (
+    '<span class="chip chip--' + level + '"><span class="chip-dot" aria-hidden="true"></span>' + STUFEN[level].word + "</span>"
+  );
+}
+
+function zyklusBanner() {
+  const phase = phaseJetzt();
+  if (!phase) {
+    return (
+      '<div class="cycle"><div class="cycle-main"><span class="cycle-day">Zyklus nicht eingetragen</span>' +
+      '<span class="cycle-hint">Mit Startdatum zeigt die App den Tag im Zyklus und die Phase der niedrigsten Abwehrkräfte.</span></div>' +
+      '<button type="button" class="cycle-edit" data-akt="zyklus-oeffnen">Eintragen</button></div>'
+    );
+  }
+  const hinweis = phase.nadir
+    ? "Abwehrkräfte jetzt am niedrigsten. Rohe Lebensmittel besonders streng meiden."
+    : "Abwehrkräfte noch nicht am Tiefpunkt oder schon wieder im Aufbau.";
+  return (
+    '<div class="cycle"><div class="cycle-main"><span class="cycle-day">Zyklus ' + phase.nummer + " · Tag " + phase.tag + " von " + phase.laenge + "</span>" +
+    '<span class="cycle-hint' + (phase.nadir ? " cycle-hint--warn" : "") + '">' + hinweis + "</span></div>" +
+    '<button type="button" class="cycle-edit" data-akt="zyklus-oeffnen">Ändern</button></div>'
+  );
+}
+
+/* ---------- Ergebnis ---------- */
+
+function ergebnisAnsicht() {
+  const r = state.result;
+  const level = r.evaluation.level;
+  const befunde = (r.evaluation.findings || [])
+    .map(
+      (b) =>
+        '<li class="finding finding--' + b.level + '">' +
+        '<div class="finding-top"><strong>' + esc(b.title) + "</strong>" + chip(b.level) + "</div>" +
+        "<p>" + esc(b.detail) + "</p>" +
+        '<p class="source">Quelle: ' + esc(quellenLabel(b.source)) + "</p></li>"
+    )
+    .join("");
+
+  return (
+    '<section class="result result--' + (level || "none") + '" aria-labelledby="result-title">' +
+    '<div class="result-head">' + ampel(level) +
+    '<div><p class="verdict-word">' + (level ? STUFEN[level].word : "Keine Bewertung") + "</p>" +
+    '<p class="verdict-line">' + (level ? STUFEN[level].line : "Es fehlen Angaben zum Produkt.") + "</p></div></div>" +
+    '<div class="result-product">' +
+    (r.image ? '<img class="product-img" src="' + esc(r.image) + '" alt="">' : "") +
+    "<div><h2 id=\"result-title\" tabindex=\"-1\">" + esc(r.title) + "</h2>" +
+    (r.subtitle ? '<p class="muted">' + esc(r.subtitle) + "</p>" : "") +
+    (r.code ? '<p class="muted small">Strichcode ' + esc(r.code) + "</p>" : "") +
+    "</div></div>" +
+    (r.evaluation.note ? '<p class="note">' + esc(r.evaluation.note) + "</p>" : "") +
+    '<h3 class="section-title">Begründung</h3>' +
+    '<ul class="findings">' + befunde + "</ul>" +
+    '<p class="disclaimer small">Die Ampel ersetzt keine ärztliche Beratung. Bei Präparaten, Tees und Nahrungsergänzung fragen Sie Ihre Onkologin, Ihren Onkologen oder die Apotheke.</p>' +
+    (r.ownId ? '<button type="button" class="btn btn--secondary btn--wide" data-akt="eigenes-bearbeiten" data-id="' + esc(r.ownId) + '">Eigenes Produkt bearbeiten</button>' : "") +
+    '<button type="button" class="btn btn--primary btn--wide" data-akt="zurueck">Nächstes Produkt prüfen</button>' +
+    "</section>"
+  );
+}
+
+/* ---------- Scannen ---------- */
+
+function scanAnsicht() {
+  const phase = phaseJetzt();
+  let status = "";
+  if (state.scanFehler) status = '<p class="status status--warn" role="status">' + esc(state.scanFehler) + "</p>";
+  else if (state.codeFehler) status = '<p class="status status--warn" role="status">' + esc(state.codeFehler) + "</p>";
+
+  return (
+    "<section>" +
+    '<h2 class="screen-title">Produkt scannen</h2>' +
+    zyklusBanner() +
+    '<div class="viewfinder" id="viewfinder">' +
+    '<div class="viewfinder-idle">' + ampel(null, "small") +
+    "<p>Halten Sie den Strichcode auf der Packung vor die Kamera.</p></div>" +
+    "</div>" +
+    '<div class="actions">' +
+    (state.scanLaeuft
+      ? '<button type="button" class="btn btn--secondary" data-akt="kamera-stop">Kamera beenden</button>'
+      : '<button type="button" class="btn btn--primary" data-akt="kamera-start">Kamera starten</button>') +
+    '<button type="button" class="btn btn--secondary" data-akt="foto">Foto aufnehmen</button>' +
+    "</div>" +
+    '<input type="file" id="foto-feld" accept="image/*" capture="environment" hidden>' +
+    status +
+    (state.nichtGefunden
+      ? '<button type="button" class="btn btn--secondary btn--wide" data-akt="selbst-anlegen" data-code="' + esc(state.nichtGefunden) + '">Dieses Produkt jetzt selbst anlegen</button>'
+      : "") +
+    '<div class="field"><label for="code">Nummer unter dem Strichcode</label>' +
+    '<div class="inline"><input id="code" inputmode="numeric" autocomplete="off" placeholder="z. B. 4008400404127" value="' + esc(state.codeEingabe) + '">' +
+    '<button type="button" class="btn btn--primary" data-akt="code-pruefen">Prüfen</button></div></div>' +
+    '<p class="note small">Ihre eigenen Produkte prüft die App zuerst. Erst wenn dort kein Strichcode passt, fragt sie die offene Produktdatenbank.</p>' +
+    (phase && phase.nadir
+      ? '<div class="alert"><strong>Tag ' + phase.tag + " im Zyklus</strong><p>In dieser Zeit sind die weißen Blutkörperchen am niedrigsten. Fieber ab 38,3 Grad ist ein Notfall: rufen Sie sofort Ihre Klinik an, auch nachts.</p></div>"
+      : "") +
+    "</section>"
+  );
+}
+
+/* ---------- Suchen ---------- */
+
+function suchAnsicht() {
+  const begriff = state.suche.trim();
+  const treffer = lebensmittelSuchen(begriff);
+  const eigeneTreffer = begriff ? state.eigene.filter((p) => eigenesProduktPasst(p, begriff)) : [];
+
+  const eigeneListe = eigeneTreffer.length
+    ? '<h3 class="section-title">Ihre eigenen Produkte</h3><ul class="list">' +
+      eigeneTreffer
+        .map(
+          (p) =>
+            '<li><button type="button" class="row" data-akt="eigenes-oeffnen" data-id="' + esc(p.id) + '">' +
+            '<span class="row-main"><span class="row-title">' + esc(p.name) + "</span>" +
+            '<span class="row-sub">' + esc([p.brand, p.code].filter(Boolean).join(" · ") || "Eigenes Produkt") + "</span></span>" +
+            chip(produktBewerten(eigenesAlsProdukt(p), state.einstellungen, phaseJetzt()).level) +
+            "</button></li>"
+        )
+        .join("") +
+      "</ul>"
+    : "";
+
+  const listenTreffer = treffer.length
+    ? '<ul class="list" aria-label="Treffer aus der Lebensmittelliste">' +
+      treffer
+        .map(
+          (e) =>
+            '<li><button type="button" class="row" data-akt="lebensmittel" data-name="' + esc(e.name) + '">' +
+            '<span class="row-main"><span class="row-title">' + esc(e.name) + "</span>" +
+            '<span class="row-sub">' + esc(e.group) + "</span></span>" +
+            chip(lebensmittelBewerten(e, state.einstellungen).level) +
+            "</button></li>"
+        )
+        .join("") +
+      "</ul>"
+    : "";
+
+  const offListe =
+    state.offStatus === "error"
+      ? '<p class="status status--warn">Die Produktdatenbank ist gerade nicht erreichbar. Bitte später erneut versuchen.</p>'
+      : state.offTreffer
+      ? '<ul class="list" aria-label="Treffer aus der Produktdatenbank">' +
+        (state.offTreffer.length
+          ? state.offTreffer
+              .map((p, i) => {
+                const bewertung = produktBewerten(offProdukt(p), state.einstellungen, phaseJetzt());
+                return (
+                  '<li><button type="button" class="row" data-akt="off-produkt" data-i="' + i + '">' +
+                  '<span class="row-main"><span class="row-title">' + esc(offProdukt(p).name) + "</span>" +
+                  '<span class="row-sub">' + esc([p.brands, p.quantity].filter(Boolean).join(", ")) + "</span></span>" +
+                  chip(bewertung.level) +
+                  "</button></li>"
+                );
+              })
+              .join("")
+          : '<li class="muted">Keine Produkte gefunden.</li>') +
+        "</ul>"
+      : "";
+
+  const browse = !begriff
+    ? '<p class="muted small">In der Liste stehen nur Lebensmittel und Getränke mit Bezug zu Epirubicin, Cyclophosphamid oder der Abwehrlage. Lebensmittel, die nur einer gesunden Ernährung dienen, fehlen bewusst.</p>' +
+      '<div class="browse">' +
+      Object.values(GRUPPEN)
+        .map((gruppe) => {
+          const eintraege = LEBENSMITTEL.filter((e) => e.group === gruppe);
+          return (
+            "<details><summary>" + esc(gruppe) + " (" + eintraege.length + ")</summary>" +
+            '<ul class="list">' +
+            eintraege
+              .map(
+                (e) =>
+                  '<li><button type="button" class="row" data-akt="lebensmittel" data-name="' + esc(e.name) + '">' +
+                  '<span class="row-main"><span class="row-title">' + esc(e.name) + "</span></span>" +
+                  chip(lebensmittelBewerten(e, state.einstellungen).level) +
+                  "</button></li>"
+              )
+              .join("") +
+            "</ul></details>"
+          );
+        })
+        .join("") +
+      "</div>"
+    : "";
+
+  return (
+    "<section>" +
+    '<h2 class="screen-title">Lebensmittel suchen</h2>' +
+    '<div class="field"><label for="suche">Name des Lebensmittels oder Getränks</label>' +
+    '<input id="suche" type="search" autocomplete="off" placeholder="z. B. Grapefruit, Sushi, Bier" value="' + esc(state.suche) + '"></div>' +
+    (begriff
+      ? eigeneListe +
+        listenTreffer +
+        (!treffer.length && !eigeneTreffer.length
+          ? '<p class="muted">Nicht in der Liste. Dort stehen nur Lebensmittel und Getränke, die mit Epirubicin, Cyclophosphamid oder der Abwehrlage zusammenhängen. Fehlt ein Produkt, legen Sie es unter „Eigene“ mit seiner Zutatenliste an.</p>'
+          : "") +
+        (begriff.length >= 3
+          ? '<button type="button" class="btn btn--secondary btn--wide" data-akt="off-suche"' +
+            (state.offStatus === "loading" ? " disabled" : "") +
+            ">" +
+            (state.offStatus === "loading" ? "Suche läuft …" : "„" + esc(begriff) + "“ in der Produktdatenbank suchen") +
+            "</button>"
+          : "") +
+        offListe
+      : browse) +
+    '<div class="card"><h3 class="section-title">Zutatenliste prüfen</h3>' +
+    '<p class="muted small">Für Produkte, die in keiner Datenbank stehen: Zutaten von der Packung abtippen oder einfügen.</p>' +
+    '<div class="field"><label for="zutaten-name">Produktname</label>' +
+    '<input id="zutaten-name" value="' + esc(state.zutatenName) + '" placeholder="z. B. Früchtetee Sommer"></div>' +
+    '<div class="field"><label for="zutaten-text">Zutaten</label>' +
+    '<textarea id="zutaten-text" rows="4" placeholder="z. B. Hibiskus, Apfelstücke, Grapefruitschale, Aroma">' + esc(state.zutatenText) + "</textarea></div>" +
+    '<label class="check"><input type="checkbox" id="zutaten-merken"' + (state.zutatenMerken ? " checked" : "") + ">" +
+    '<span class="check-box" aria-hidden="true"></span><span>Als eigenes Produkt merken</span></label>' +
+    (state.zutatenFehler ? '<p class="status status--warn">' + esc(state.zutatenFehler) + "</p>" : "") +
+    '<button type="button" class="btn btn--primary btn--wide" data-akt="zutaten-pruefen">Zutaten bewerten</button>' +
+    "</div></section>"
+  );
+}
+
+/* ---------- Eigene Produkte ---------- */
+
+function eigenesFormular(entwurf, startCode) {
+  const p = entwurf === "new" ? null : entwurf;
+  return (
+    '<form class="card own-form" id="eigenes-form" aria-labelledby="eigenes-titel">' +
+    '<h3 class="section-title" id="eigenes-titel">' + (p ? "Produkt bearbeiten" : "Neues Produkt") + "</h3>" +
+    '<div class="field"><label for="eig-name">Produktname</label>' +
+    '<input id="eig-name" data-feld="name" autocomplete="off" value="' + esc(p ? p.name : "") + '" placeholder="z. B. Haferdrink Natur"></div>' +
+    '<div class="field"><label for="eig-marke">Marke (optional)</label>' +
+    '<input id="eig-marke" data-feld="brand" autocomplete="off" value="' + esc(p ? p.brand || "" : "") + '" placeholder="z. B. Alnatura"></div>' +
+    '<div class="field"><label for="eig-code">Strichcode (optional)</label>' +
+    '<input id="eig-code" data-feld="code" inputmode="numeric" autocomplete="off" value="' + esc(p ? p.code || "" : startCode || "") + '" placeholder="Ziffern unter dem Strichcode"></div>' +
+    '<div class="field"><label for="eig-zutaten">Zutaten von der Packung</label>' +
+    '<textarea id="eig-zutaten" data-feld="ingredients" rows="5" placeholder="Zutatenliste abtippen oder einfügen, z. B. Wasser, Hafer 12 %, Sonnenblumenöl, Salz">' + esc(p ? p.ingredients : "") + "</textarea>" +
+    '<p class="muted small">Die Zutatenliste steht klein unter der Nährwerttabelle. Je vollständiger sie ist, desto sicherer die Bewertung.</p></div>' +
+    (state.zutatenFehler ? '<p class="status status--warn">' + esc(state.zutatenFehler) + "</p>" : "") +
+    '<button type="submit" class="btn btn--primary btn--wide">Speichern und prüfen</button>' +
+    '<button type="button" class="btn btn--secondary btn--wide" data-akt="eigenes-abbrechen">Abbrechen</button>' +
+    (p
+      ? state.loeschenBestaetigen
+        ? '<div class="confirm" role="alertdialog" aria-label="Produkt löschen"><p>Dieses Produkt löschen?</p>' +
+          '<div class="inline"><button type="button" class="btn btn--danger" data-akt="eigenes-loeschen" data-id="' + esc(p.id) + '">Löschen</button>' +
+          '<button type="button" class="btn btn--secondary" data-akt="loeschen-abbrechen">Abbrechen</button></div></div>'
+        : '<button type="button" class="btn btn--secondary btn--wide" data-akt="loeschen-fragen">Produkt löschen</button>'
+      : "") +
+    "</form>"
+  );
+}
+
+function eigeneAnsicht() {
+  if (state.entwurf !== null) {
+    return (
+      "<section>" +
+      '<h2 class="screen-title">Eigene Produkte</h2>' +
+      eigenesFormular(state.entwurf, state.startCode) +
+      "</section>"
+    );
+  }
+  const liste = state.eigene.length
+    ? '<ul class="list own-list">' +
+      state.eigene
+        .map((p) => {
+          const bewertung = produktBewerten(eigenesAlsProdukt(p), state.einstellungen, phaseJetzt());
+          return (
+            '<li class="own-item"><button type="button" class="row" data-akt="eigenes-oeffnen" data-id="' + esc(p.id) + '">' +
+            '<span class="row-main"><span class="row-title">' + esc(p.name) + "</span>" +
+            '<span class="row-sub">' + esc([p.brand, p.code].filter(Boolean).join(" · ") || "Ohne Strichcode") + "</span></span>" +
+            chip(bewertung.level) +
+            "</button>" +
+            '<button type="button" class="btn btn--secondary own-edit" data-akt="eigenes-bearbeiten" data-id="' + esc(p.id) + '">Ändern</button></li>'
+          );
+        })
+        .join("") +
+      "</ul>"
+    : '<p class="note">Noch kein eigenes Produkt. Name und Zutatenliste genügen; den Strichcode können Sie zusätzlich eintragen.</p>';
+
+  return (
+    "<section>" +
+    '<h2 class="screen-title">Eigene Produkte</h2>' +
+    '<p class="muted">Legen Sie hier an, was Sie regelmäßig kaufen. Danach genügt beim Scannen der Strichcode: die App prüft Ihre Liste vor der allgemeinen Datenbank.</p>' +
+    '<button type="button" class="btn btn--primary btn--wide" data-akt="eigenes-neu">Produkt anlegen</button>' +
+    liste +
+    '<p class="note small">Eigene Produkte bleiben auf diesem Gerät gespeichert, wie der Verlauf. Eine Sicherung gibt es nicht; nach dem Löschen der Websitedaten sind sie weg.</p>' +
+    "</section>"
+  );
+}
+
+/* ---------- Verlauf ---------- */
+
+function verlaufAnsicht() {
+  const liste = state.verlauf.length
+    ? '<ul class="list">' +
+      state.verlauf
+        .map(
+          (r, i) =>
+            '<li><button type="button" class="row" data-akt="verlauf-oeffnen" data-i="' + i + '">' +
+            '<span class="row-main"><span class="row-title">' + esc(r.title) + "</span>" +
+            '<span class="row-sub">' +
+            new Date(r.at).toLocaleString("de-DE", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) +
+            "</span></span>" +
+            chip(r.evaluation.level) +
+            "</button></li>"
+        )
+        .join("") +
+      "</ul>"
+    : '<p class="muted">Noch nichts geprüft. Gescannte und gesuchte Produkte erscheinen hier.</p>';
+
+  const loeschen = state.verlauf.length
+    ? state.loeschenBestaetigen
+      ? '<div class="confirm" role="alertdialog" aria-label="Verlauf löschen"><p>Den gesamten Verlauf löschen?</p>' +
+        '<div class="inline"><button type="button" class="btn btn--danger" data-akt="verlauf-loeschen">Löschen</button>' +
+        '<button type="button" class="btn btn--secondary" data-akt="loeschen-abbrechen">Abbrechen</button></div></div>'
+      : '<button type="button" class="btn btn--secondary btn--wide" data-akt="loeschen-fragen">Verlauf löschen</button>'
+    : "";
+
+  return (
+    "<section>" +
+    '<h2 class="screen-title">Verlauf</h2>' +
+    liste +
+    loeschen +
+    "</section>"
+  );
+}
+
+/* ---------- Infos ---------- */
+
+function infoAnsicht() {
+  const legende = ["green", "orange", "red"]
+    .map(
+      (l) =>
+        '<li class="legend-row legend--' + l + '"><span class="chip-dot" aria-hidden="true"></span>' +
+        "<span><strong>" + STUFEN[l].word + ":</strong> " + STUFEN[l].line + "</span></li>"
+    )
+    .join("");
+
+  const ausschluesse = EIGENE_AUSSCHLUESSE.map(
+    (a) =>
+      '<label class="check"><input type="checkbox" data-ausschluss="' + a.id + '"' + (state.einstellungen[a.id] ? " checked" : "") + ">" +
+      '<span class="check-box" aria-hidden="true"></span><span>' + esc(a.label) + "</span></label>"
+  ).join("");
+
+  const quellen = Object.entries(QUELLEN)
+    .filter(([key]) => key !== "OWN")
+    .map(([, q]) => "<li>" + (q.url ? '<a href="' + esc(q.url) + '" rel="noopener" target="_blank">' + esc(q.label) + "</a>" : esc(q.label)) + "</li>")
+    .join("");
+
+  const laengen = ZYKLUS_LAENGEN.map(
+    (z) =>
+      '<option value="' + z.tage + '"' + (Number(state.zyklus.laenge) === z.tage ? " selected" : "") + ">" + esc(z.label) + "</option>"
+  ).join("");
+
+  return (
+    "<section>" +
+    '<h2 class="screen-title">So bewertet die Ampel</h2>' +
+    '<ul class="legend">' + legende + "</ul>" +
+    '<h3 class="section-title">Was geprüft wird</h3>' +
+    '<p class="small">Rot sind Stoffe, die den Abbau von Epirubicin verändern oder die Aktivierung von Cyclophosphamid stören, und alles, was während der Chemotherapie wegen der Keimgefahr oder der Herzbelastung abzuraten ist: Grapefruit und Verwandte, Johanniskraut, Curcumin-Präparate, Berberin, Ginseng, Reishi, Grüntee-Extrakt, Alkohol sowie rohe tierische Lebensmittel.</p>' +
+    '<p class="small">Orange sind Lebensmittel und Präparate, die nur in Maßen oder nur nach Rücksprache in Frage kommen, etwa Soja-Konzentrate, Vitamin- und Spurenelementpräparate, Süßholz, scharfes Essen, Wurst und rotes Fleisch. Das Gesamturteil richtet sich nach dem strengsten Befund.</p>' +
+    '<p class="small">Eine allgemeine Nährwertbewertung nimmt die App nicht vor. Zucker, Fett, Salz und der Nutri-Score bleiben außen vor, weil sie mit diesen beiden Wirkstoffen nichts zu tun haben.</p>' +
+
+    '<h3 class="section-title">Ihr Zyklus</h3>' +
+    '<div class="card"><p class="muted small">Tragen Sie den ersten Tag des laufenden Zyklus ein. Die App zeigt dann den Tag im Zyklus und weist auf die Phase der niedrigsten Abwehrkräfte hin.</p>' +
+    '<div class="field"><label for="zyklus-start">Erster Tag des Zyklus</label>' +
+    '<input id="zyklus-start" type="date" value="' + esc(state.zyklus.start || "") + '"></div>' +
+    '<div class="field"><label for="zyklus-nummer">Nummer des Zyklus</label>' +
+    '<input id="zyklus-nummer" type="number" min="1" max="8" inputmode="numeric" value="' + esc(state.zyklus.nummer || 1) + '"></div>' +
+    '<div class="field"><label for="zyklus-laenge">Abstand zwischen den Gaben</label>' +
+    '<select id="zyklus-laenge">' + laengen + "</select></div>" +
+    '<button type="button" class="btn btn--primary btn--wide" data-akt="zyklus-speichern">Zyklus speichern</button>' +
+    (state.zyklus.start ? '<button type="button" class="btn btn--secondary btn--wide" data-akt="zyklus-loeschen">Eintrag löschen</button>' : "") +
+    "</div>" +
+
+    '<h3 class="section-title">Eigene Ausschlüsse</h3>' +
+    '<fieldset class="card"><p class="muted small">Was Sie hier wählen, zeigt die Ampel zusätzlich rot.</p>' + ausschluesse + "</fieldset>" +
+
+    '<h3 class="section-title">Wichtig bei Fieber</h3>' +
+    '<div class="alert"><strong>Fieber ab 38,3 Grad ist ein Notfall</strong>' +
+    "<p>Unter Epirubicin und Cyclophosphamid sinken die weißen Blutkörperchen vorübergehend stark ab. Eine Infektion kann dann schnell schwer verlaufen. Rufen Sie bei Fieber, Schüttelfrost oder einem schlechten Allgemeinzustand sofort Ihre Klinik an, auch nachts. Nehmen Sie nicht selbst Fieber senkende Mittel, ohne vorher gefragt zu haben.</p></div>" +
+
+    '<h3 class="section-title">Quellen</h3>' +
+    '<ul class="sources">' + quellen + "</ul>" +
+    '<p class="note small">Die Ampel ersetzt keine ärztliche Beratung. Sie prüft Zutatenlisten auf bekannte Stichwörter und kann Fehler in den Produktdaten nicht erkennen. Produktdaten stammen aus Open Food Facts, einer offenen Datenbank, die Freiwillige pflegen. Verlauf, eigene Produkte, Zyklus und Einstellungen bleiben auf diesem Gerät. Stand: November 2026.</p>' +
+    "</section>"
+  );
+}
+
+/* ---------- Datenbank ---------- */
+
+function offProdukt(p) {
+  return {
+    name: p.product_name_de || p.product_name || p.generic_name_de || "Unbenanntes Produkt",
+    brand: p.brands,
+    ingredients: p.ingredients_text_de || p.ingredients_text,
+    ingredientsTags: p.ingredients_tags,
+    categoriesTags: p.categories_tags,
+    allergensTags: p.allergens_tags,
+    nutriments: p.nutriments
+  };
+}
+
+function eigenesAlsProdukt(p) {
+  return { name: p.name, brand: p.brand, ingredients: p.ingredients, manual: true };
+}
+
+const OFF_FELDER =
+  "code,product_name,product_name_de,generic_name_de,brands,quantity,ingredients_text,ingredients_text_de,ingredients_tags,categories_tags,allergens_tags,nutriments,image_front_small_url";
+
+async function produktHolen(code) {
+  const url = "https://world.openfoodfacts.org/api/v2/product/" + encodeURIComponent(code) + ".json?fields=" + OFF_FELDER;
+  const antwort = await fetch(url);
+  if (antwort.status === 404) return null;
+  if (!antwort.ok) throw new Error("http");
+  const daten = await antwort.json();
+  return daten.status === 1 && daten.product ? daten.product : null;
+}
+
+async function produkteSuchen(begriff) {
+  const url =
+    "https://world.openfoodfacts.org/cgi/search.pl?search_terms=" +
+    encodeURIComponent(begriff) +
+    "&search_simple=1&action=process&json=1&page_size=20&fields=" +
+    OFF_FELDER;
+  const antwort = await fetch(url);
+  if (!antwort.ok) throw new Error("http");
+  const daten = await antwort.json();
+  return daten.products || [];
+}
+
+/* ---------- Ablauf ---------- */
+
+function ergebnisZeigen(r) {
+  state.result = r;
+  state.verlauf = [r, ...state.verlauf.filter((x) => !(x.title === r.title && x.code === r.code))].slice(0, 60);
+  sichern(SPEICHER.verlauf, state.verlauf);
+  window.scrollTo({ top: 0 });
+  render();
+}
+
+function lebensmittelZeigen(name) {
+  const eintrag = LEBENSMITTEL.find((e) => e.name === name);
+  if (!eintrag) return;
+  ergebnisZeigen({
+    id: neueId(),
+    title: eintrag.name,
+    subtitle: eintrag.group,
+    evaluation: lebensmittelBewerten(eintrag, state.einstellungen),
+    at: new Date().toISOString()
+  });
+}
+
+function eigenesZeigen(p) {
+  ergebnisZeigen({
+    id: neueId(),
+    ownId: p.id,
+    title: p.name,
+    subtitle: p.brand ? "Eigenes Produkt · " + p.brand : "Eigenes Produkt",
+    code: p.code,
+    evaluation: produktBewerten(eigenesAlsProdukt(p), state.einstellungen, phaseJetzt()),
+    at: new Date().toISOString()
+  });
+}
+
+async function codePruefen(code) {
+  const ziffern = String(code).replace(/\D/g, "");
+  state.codeFehler = "";
+  state.nichtGefunden = null;
+  if (ziffern.length < 8) {
+    state.codeFehler = "Bitte die vollständige Nummer unter dem Strichcode eingeben (8 bis 14 Ziffern).";
+    render();
+    return;
+  }
+  const eigenes = state.eigene.find((p) => p.code && String(p.code).replace(/\D/g, "") === ziffern);
+  if (eigenes) {
+    eigenesZeigen(eigenes);
+    return;
+  }
+  state.scanLaeuft = false;
+  state.codeEingabe = ziffern;
+  render();
+  try {
+    const produkt = await produktHolen(ziffern);
+    if (!produkt) {
+      state.nichtGefunden = ziffern;
+      state.codeFehler = "Das Produkt " + ziffern + " steht nicht in der Datenbank.";
+      render();
+      return;
+    }
+    const p = offProdukt(produkt);
+    ergebnisZeigen({
+      id: neueId(),
+      title: p.name,
+      subtitle: [p.brand, produkt.quantity].filter(Boolean).join(", ") || undefined,
+      image: produkt.image_front_small_url,
+      code: ziffern,
+      evaluation: produktBewerten(p, state.einstellungen, phaseJetzt()),
+      at: new Date().toISOString()
+    });
+  } catch (e) {
+    state.codeFehler = "Die Produktdatenbank ist nicht erreichbar. Prüfen Sie die Internetverbindung.";
+    render();
+  }
+}
+
+/* ---------- Kamera ---------- */
+
+function holeVideo() {
+  if (!videoEl) {
+    videoEl = document.createElement("video");
+    videoEl.id = "kamera";
+    videoEl.muted = true;
+    videoEl.playsInline = true;
+    videoEl.setAttribute("aria-label", "Kamerabild");
+  }
+  return videoEl;
+}
+
+async function kameraStarten() {
+  state.scanFehler = "";
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    state.scanFehler = "Die Kamera lässt sich hier nicht starten. Nutzen Sie „Foto aufnehmen“ oder tippen Sie die Nummer ein.";
+    render();
+    return;
+  }
+  try {
+    const strom = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
+    state.strom = strom;
+    state.scanLaeuft = true;
+    render();
+    const v = holeVideo();
+    v.srcObject = strom;
+    v.play().catch(() => {});
+    if ("BarcodeDetector" in window) erkennungStarten();
+  } catch (e) {
+    state.scanLaeuft = false;
+    state.scanFehler = "Kein Kamerazugriff. Erlauben Sie die Kamera in den Browser-Einstellungen oder nutzen Sie „Foto aufnehmen“.";
+    render();
+  }
+}
+
+function kameraBeenden() {
+  erkennungLaeuft = false;
+  if (state.strom) {
+    state.strom.getTracks().forEach((t) => t.stop());
+    state.strom = null;
+  }
+  state.scanLaeuft = false;
+  if (videoEl) videoEl.srcObject = null;
+  render();
+}
+
+async function erkennungStarten() {
+  if (erkennungLaeuft) return;
+  try {
+    if (!detektor) {
+      detektor = new window.BarcodeDetector({ formats: ["ean_13", "ean_8", "upc_a", "upc_e", "code_128"] });
+    }
+  } catch (e) {
+    return;
+  }
+  erkennungLaeuft = true;
+  const schleife = async () => {
+    if (!erkennungLaeuft) return;
+    try {
+      const codes = await detektor.detect(holeVideo());
+      if (codes && codes.length && codes[0].rawValue) {
+        const wert = codes[0].rawValue;
+        erkennungLaeuft = false;
+        kameraBeenden();
+        codePruefen(wert);
+        return;
+      }
+    } catch (e) {
+      /* weiter versuchen */
+    }
+    window.setTimeout(schleife, 350);
+  };
+  schleife();
+}
+
+async function fotoPruefen(datei) {
+  if (!datei) return;
+  state.scanFehler = "";
+  if (!("BarcodeDetector" in window)) {
+    state.scanFehler = "Dieser Browser kann Strichcodes nicht aus einem Foto lesen. Tippen Sie die Nummer unter dem Strichcode ein.";
+    render();
+    return;
+  }
+  const url = URL.createObjectURL(datei);
+  try {
+    if (!detektor) detektor = new window.BarcodeDetector({ formats: ["ean_13", "ean_8", "upc_a", "upc_e", "code_128"] });
+    const bild = new Image();
+    bild.src = url;
+    await bild.decode();
+    const codes = await detektor.detect(bild);
+    if (codes && codes.length && codes[0].rawValue) {
+      codePruefen(codes[0].rawValue);
+    } else {
+      state.scanFehler = "Im Foto war kein Strichcode lesbar. Fotografieren Sie ihn näher und gerade, oder legen Sie das Produkt unter „Eigene“ selbst an.";
+      render();
+    }
+  } catch (e) {
+    state.scanFehler = "Im Foto war kein Strichcode lesbar. Fotografieren Sie ihn näher und gerade, oder tippen Sie die Nummer ein.";
+    render();
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+/* ---------- Zeichnen ---------- */
+
+const REITER = [
+  { id: "scan", label: "Scannen" },
+  { id: "search", label: "Suchen" },
+  { id: "own", label: "Eigene" },
+  { id: "history", label: "Verlauf" },
+  { id: "info", label: "Infos" }
+];
+
+function inhalt() {
+  if (state.result) return ergebnisAnsicht();
+  if (state.tab === "scan") return scanAnsicht();
+  if (state.tab === "search") return suchAnsicht();
+  if (state.tab === "own") return eigeneAnsicht();
+  if (state.tab === "history") return verlaufAnsicht();
+  return infoAnsicht();
+}
+
+function render() {
+  const root = document.getElementById("root");
+  const reiter = REITER.map(
+    (r) =>
+      '<button type="button" class="tab' + (state.tab === r.id && !state.result ? " is-active" : "") + '"' +
+      ' data-akt="tab" data-tab="' + r.id + '"' +
+      (state.tab === r.id && !state.result ? ' aria-current="page"' : "") + ">" +
+      '<span class="tab-mark" aria-hidden="true"></span>' + r.label + "</button>"
+  ).join("");
+
+  root.innerHTML =
+    '<div class="app">' +
+    '<header class="top"><div class="brand">' +
+    ampel(state.result ? state.result.evaluation.level : null, "small") +
+    "<div><h1>EC-Ampel</h1><p>Was Epirubicin und Cyclophosphamid betrifft</p></div>" +
+    "</div></header>" +
+    '<main class="main">' + inhalt() + "</main>" +
+    '<nav class="tabs" aria-label="Bereiche">' + reiter + "</nav>" +
+    "</div>";
+
+  // Kamera wieder einsetzen
+  const vf = document.getElementById("viewfinder");
+  if (vf && state.scanLaeuft && state.strom) {
+    const v = holeVideo();
+    vf.innerHTML = "";
+    vf.appendChild(v);
+    vf.classList.add("is-live");
+    if (!v.srcObject) v.srcObject = state.strom;
+    v.play().catch(() => {});
+  }
+
+  bindeFormulare();
+}
+
+function bindeFormulare() {
+  const form = document.getElementById("eigenes-form");
+  if (form) {
+    form.addEventListener("submit", (ereignis) => {
+      ereignis.preventDefault();
+      eigenesSpeichern();
+    });
+    form.querySelectorAll("[data-feld]").forEach((feld) => {
+      feld.addEventListener("input", () => {
+        if (!state.entwurfDaten) state.entwurfDaten = {};
+        state.entwurfDaten[feld.dataset.feld] = feld.value;
+      });
+    });
+    if (state.entwurf && state.entwurf !== "new") {
+      state.entwurfDaten = { ...state.entwurf };
+    } else {
+      state.entwurfDaten = state.entwurfDaten || {};
+    }
+  }
+
+  const fotoFeld = document.getElementById("foto-feld");
+  if (fotoFeld) {
+    fotoFeld.addEventListener("change", (ereignis) => {
+      const datei = ereignis.target.files && ereignis.target.files[0];
+      ereignis.target.value = "";
+      fotoPruefen(datei);
+    });
+  }
+}
+
+/* ---------- Eingaben ---------- */
+
+function eigenesSpeichern() {
+  const d = state.entwurfDaten || {};
+  const name = (d.name || "").trim();
+  const zutaten = (d.ingredients || "").trim();
+  if (name.length < 2) {
+    state.zutatenFehler = "Bitte den Produktnamen eintragen.";
+    render();
+    return;
+  }
+  if (zutaten.length < 3) {
+    state.zutatenFehler = "Bitte die Zutatenliste von der Packung eintragen. Ohne sie kann die Ampel nichts prüfen.";
+    render();
+    return;
+  }
+  state.zutatenFehler = "";
+  const alt = state.entwurf && state.entwurf !== "new" ? state.entwurf : null;
+  const produkt = {
+    id: alt ? alt.id : "e" + Math.random().toString(36).slice(2, 10),
+    name: name,
+    brand: (d.brand || "").trim() || undefined,
+    code: (d.code || "").replace(/\D/g, "") || undefined,
+    ingredients: zutaten,
+    at: alt ? alt.at : new Date().toISOString()
+  };
+  state.eigene = state.eigene.some((p) => p.id === produkt.id)
+    ? state.eigene.map((p) => (p.id === produkt.id ? produkt : p))
+    : [produkt, ...state.eigene];
+  sichern(SPEICHER.eigene, state.eigene);
+  state.entwurf = null;
+  state.entwurfDaten = null;
+  eigenesZeigen(produkt);
+}
+
+/* ---------- Klicks ---------- */
+
+document.addEventListener("click", (ereignis) => {
+  const ziel = ereignis.target.closest("[data-akt]");
+  if (!ziel) return;
+  const akt = ziel.dataset.akt;
+
+  if (akt === "tab") {
+    state.result = null;
+    state.tab = ziel.dataset.tab;
+    state.entwurf = null;
+    state.zutatenFehler = "";
+    state.loeschenBestaetigen = false;
+    render();
+    window.scrollTo({ top: 0 });
+    return;
+  }
+  if (akt === "zurueck") {
+    state.result = null;
+    render();
+    window.scrollTo({ top: 0 });
+    return;
+  }
+  if (akt === "lebensmittel") {
+    lebensmittelZeigen(ziel.dataset.name);
+    return;
+  }
+  if (akt === "eigenes-oeffnen") {
+    const p = state.eigene.find((x) => x.id === ziel.dataset.id);
+    if (p) eigenesZeigen(p);
+    return;
+  }
+  if (akt === "eigenes-bearbeiten") {
+    const p = state.eigene.find((x) => x.id === ziel.dataset.id);
+    if (p) {
+      state.result = null;
+      state.tab = "own";
+      state.entwurf = p;
+      state.entwurfDaten = { ...p };
+      state.zutatenFehler = "";
+      state.loeschenBestaetigen = false;
+      render();
+      window.scrollTo({ top: 0 });
+    }
+    return;
+  }
+  if (akt === "eigenes-neu") {
+    state.entwurf = "new";
+    state.entwurfDaten = { name: "", brand: "", code: "", ingredients: "" };
+    state.startCode = "";
+    state.zutatenFehler = "";
+    render();
+    return;
+  }
+  if (akt === "eigenes-abbrechen") {
+    state.entwurf = null;
+    state.entwurfDaten = null;
+    state.zutatenFehler = "";
+    state.loeschenBestaetigen = false;
+    render();
+    return;
+  }
+  if (akt === "eigenes-loeschen") {
+    state.eigene = state.eigene.filter((p) => p.id !== ziel.dataset.id);
+    sichern(SPEICHER.eigene, state.eigene);
+    state.entwurf = null;
+    state.entwurfDaten = null;
+    state.loeschenBestaetigen = false;
+    render();
+    return;
+  }
+  if (akt === "loeschen-fragen") {
+    state.loeschenBestaetigen = true;
+    render();
+    return;
+  }
+  if (akt === "loeschen-abbrechen") {
+    state.loeschenBestaetigen = false;
+    render();
+    return;
+  }
+  if (akt === "verlauf-oeffnen") {
+    const r = state.verlauf[Number(ziel.dataset.i)];
+    if (r) {
+      state.result = r;
+      render();
+      window.scrollTo({ top: 0 });
+    }
+    return;
+  }
+  if (akt === "verlauf-loeschen") {
+    state.verlauf = [];
+    sichern(SPEICHER.verlauf, []);
+    state.loeschenBestaetigen = false;
+    render();
+    return;
+  }
+  if (akt === "kamera-start") {
+    kameraStarten();
+    return;
+  }
+  if (akt === "kamera-stop") {
+    kameraBeenden();
+    return;
+  }
+  if (akt === "foto") {
+    const feld = document.getElementById("foto-feld");
+    if (feld) feld.click();
+    return;
+  }
+  if (akt === "code-pruefen") {
+    const feld = document.getElementById("code");
+    codePruefen(feld ? feld.value : state.codeEingabe);
+    return;
+  }
+  if (akt === "selbst-anlegen") {
+    state.result = null;
+    state.tab = "own";
+    state.entwurf = "new";
+    state.entwurfDaten = { name: "", brand: "", code: ziel.dataset.code || "", ingredients: "" };
+    state.startCode = ziel.dataset.code || "";
+    render();
+    window.scrollTo({ top: 0 });
+    return;
+  }
+  if (akt === "off-suche") {
+    offSucheStarten();
+    return;
+  }
+  if (akt === "off-produkt") {
+    const roh = state.offTreffer[Number(ziel.dataset.i)];
+    if (!roh) return;
+    const p = offProdukt(roh);
+    ergebnisZeigen({
+      id: neueId(),
+      title: p.name,
+      subtitle: [p.brand, roh.quantity].filter(Boolean).join(", ") || undefined,
+      image: roh.image_front_small_url,
+      code: roh.code,
+      evaluation: produktBewerten(p, state.einstellungen, phaseJetzt()),
+      at: new Date().toISOString()
+    });
+    return;
+  }
+  if (akt === "zutaten-pruefen") {
+    const name = (document.getElementById("zutaten-name") || {}).value || "";
+    const text = (document.getElementById("zutaten-text") || {}).value || "";
+    const merken = document.getElementById("zutaten-merken");
+    if (text.trim().length < 3) {
+      state.zutatenFehler = "Bitte mindestens eine Zutat eintragen.";
+      render();
+      return;
+    }
+    if (merken && merken.checked && name.trim().length < 2) {
+      state.zutatenFehler = "Zum Merken bitte einen Produktnamen eintragen.";
+      render();
+      return;
+    }
+    state.zutatenFehler = "";
+    if (merken && merken.checked) {
+      const produkt = {
+        id: "e" + Math.random().toString(36).slice(2, 10),
+        name: name.trim(),
+        ingredients: text.trim(),
+        at: new Date().toISOString()
+      };
+      state.eigene = [produkt, ...state.eigene];
+      sichern(SPEICHER.eigene, state.eigene);
+      eigenesZeigen(produkt);
+      return;
+    }
+    ergebnisZeigen({
+      id: neueId(),
+      title: name.trim() || "Eigene Zutatenliste",
+      subtitle: "Eigene Zutatenliste",
+      evaluation: produktBewerten({ name: name.trim(), ingredients: text.trim(), manual: true }, state.einstellungen, phaseJetzt()),
+      at: new Date().toISOString()
+    });
+    return;
+  }
+  if (akt === "zyklus-oeffnen") {
+    state.result = null;
+    state.tab = "info";
+    render();
+    window.scrollTo({ top: 0 });
+    return;
+  }
+  if (akt === "zyklus-speichern") {
+    const start = (document.getElementById("zyklus-start") || {}).value || "";
+    const nummer = Number((document.getElementById("zyklus-nummer") || {}).value || 1);
+    const laenge = Number((document.getElementById("zyklus-laenge") || {}).value || 21);
+    state.zyklus = { start: start, nummer: isFinite(nummer) && nummer > 0 ? nummer : 1, laenge: laenge };
+    sichern(SPEICHER.zyklus, state.zyklus);
+    render();
+    return;
+  }
+  if (akt === "zyklus-loeschen") {
+    state.zyklus = { start: "", nummer: 1, laenge: 21 };
+    sichern(SPEICHER.zyklus, state.zyklus);
+    render();
+    return;
+  }
+});
+
+/* ---------- Eingabefelder ---------- */
+
+document.addEventListener("input", (ereignis) => {
+  const feld = ereignis.target;
+  if (feld.id === "suche") {
+    state.suche = feld.value;
+    state.offTreffer = null;
+    state.offStatus = "idle";
+    render();
+    const neu = document.getElementById("suche");
+    if (neu) {
+      neu.focus();
+      const laenge = neu.value.length;
+      neu.setSelectionRange(laenge, laenge);
+    }
+    return;
+  }
+  if (feld.id === "code") {
+    state.codeEingabe = feld.value;
+    return;
+  }
+  if (feld.id === "zutaten-name") {
+    state.zutatenName = feld.value;
+    return;
+  }
+  if (feld.id === "zutaten-text") {
+    state.zutatenText = feld.value;
+    return;
+  }
+});
+
+document.addEventListener("change", (ereignis) => {
+  const feld = ereignis.target;
+  if (feld.dataset && feld.dataset.ausschluss) {
+    state.einstellungen = { ...state.einstellungen, [feld.dataset.ausschluss]: feld.checked };
+    sichern(SPEICHER.einstellungen, state.einstellungen);
+    render();
+  }
+});
+
+document.addEventListener("keydown", (ereignis) => {
+  if (ereignis.key === "Enter" && ereignis.target.id === "code") {
+    ereignis.preventDefault();
+    codePruefen(ereignis.target.value);
+  }
+});
+
+async function offSucheStarten() {
+  state.offStatus = "loading";
+  state.offFehler = "";
+  render();
+  try {
+    state.offTreffer = await produkteSuchen(state.suche.trim());
+    state.offStatus = "idle";
+  } catch (e) {
+    state.offStatus = "error";
+    state.offTreffer = null;
+  }
+  render();
+}
+
+render();
