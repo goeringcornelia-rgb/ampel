@@ -1,0 +1,560 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f0e9">
+<title>Hautpflege während der Bestrahlung</title>
+<style>
+  :root{
+    --paper:#f5f0e9;
+    --card:#fffdfa;
+    --ink:#272320;
+    --muted:#857b70;
+    --line:#e4dbd0;
+    --done:#3f6759;
+    --done-soft:#e5ede9;
+    --warn:#9c4a37;
+    --warn-soft:#f9eae5;
+    --tag:#efe8dc;
+    --tag-ink:#6d6255;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;padding:0 0 52px;
+    background:var(--paper);color:var(--ink);
+    font-family:"Segoe UI",Roboto,"Helvetica Neue",Helvetica,Arial,sans-serif;
+    font-size:16px;line-height:1.45;-webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:520px;margin:0 auto;padding:0 18px}
+  .serif{font-family:Georgia,"Palatino Linotype",Palatino,"Times New Roman",serif}
+
+  header.top{padding:26px 0 0}
+  .eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+  h1{font-size:30px;line-height:1.15;margin:0 0 6px;font-weight:600;letter-spacing:-.01em}
+  .sub{margin:0;color:var(--muted);font-size:14px}
+  .sub b{color:var(--ink);font-weight:600}
+  .prog{height:4px;background:#e7dfd4;border-radius:99px;overflow:hidden;margin:18px 0 7px}
+  .prog i{display:block;height:100%;width:0;background:var(--done);border-radius:99px;transition:width .35s ease}
+  .progtext{display:flex;justify-content:space-between;gap:12px;font-size:12.5px;color:var(--muted);margin:0}
+
+  .strip{display:flex;gap:6px;overflow-x:auto;padding:14px 0 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .strip::-webkit-scrollbar{display:none}
+  .chip{
+    flex:0 0 auto;width:46px;padding:7px 0 8px;border-radius:13px;
+    border:1px solid var(--line);background:var(--card);color:var(--ink);
+    display:flex;flex-direction:column;align-items:center;gap:1px;
+    cursor:pointer;font-family:inherit;font-size:15px;
+  }
+  .chip .wd{font-size:9px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  .chip .dn{font-weight:600;font-variant-numeric:tabular-nums;line-height:1.2}
+  .chip .dot{width:3px;height:3px;border-radius:50%;background:transparent;margin-top:1px}
+  .chip[data-state="partial"]{border-color:var(--done);background:var(--done-soft)}
+  .chip[data-state="partial"] .dot{background:var(--done)}
+  .chip[data-state="done"]{background:var(--done);border-color:var(--done);color:#fff}
+  .chip[data-state="done"] .wd{color:rgba(255,255,255,.74)}
+  .chip[data-state="done"] .dot{background:rgba(255,255,255,.9)}
+  .chip[aria-current="true"]{outline:2px solid var(--ink);outline-offset:2px}
+
+  ul.steps{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+  ul.steps li{margin:0;padding:0}
+  .step{
+    display:flex;align-items:flex-start;gap:13px;padding:15px 16px;
+    background:var(--card);border:1px solid var(--line);border-radius:15px;
+    cursor:pointer;position:relative;
+  }
+  .step input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+  .box{
+    flex:0 0 23px;width:23px;height:23px;border-radius:50%;
+    border:1.5px solid #c9bdb0;display:flex;align-items:center;justify-content:center;margin-top:1px;
+    transition:background .15s,border-color .15s;
+  }
+  .box svg{width:12px;height:12px;opacity:0;transition:opacity .15s;display:block}
+  .step input:checked ~ .box{background:var(--done);border-color:var(--done)}
+  .step input:checked ~ .box svg{opacity:1}
+  .step input:focus-visible ~ .box{outline:2px solid var(--ink);outline-offset:2px}
+  .txt{display:block;min-width:0;flex:1 1 auto}
+  .t{display:block;font-size:15.5px;font-weight:600}
+  .h{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+  .step input:checked ~ .txt .t{color:var(--done);text-decoration:line-through;text-decoration-thickness:1.5px}
+  .step input:checked ~ .txt .h{color:#9caaa3}
+  .tag{
+    flex:0 0 auto;align-self:flex-start;margin-left:2px;
+    font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;font-weight:700;
+    padding:3px 8px;border-radius:999px;background:var(--tag);color:var(--tag-ink);white-space:nowrap;
+  }
+  .step input:checked ~ .tag{opacity:.45}
+
+  .notice{margin-top:16px;padding:14px 16px;border-radius:13px;background:#f7f1e6;border:1px solid #e9dec9;font-size:13.5px;color:#5c5140}
+  .notice b{font-weight:700;color:#40382c}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:18px;margin-top:20px}
+  .card h2{font-size:15px;margin:0 0 10px;font-weight:600}
+  label.lbl{display:block;font-size:12.5px;color:var(--muted);margin-bottom:6px}
+  textarea,input.field{
+    width:100%;border:1px solid var(--line);background:#fff;border-radius:11px;
+    padding:11px 12px;font-family:inherit;font-size:14.5px;color:var(--ink);resize:vertical;
+  }
+  textarea{min-height:70px;line-height:1.45}
+  textarea:focus,input.field:focus{outline:2px solid var(--done);outline-offset:-1px;border-color:transparent}
+  .saved{font-size:11.5px;color:var(--muted);margin:7px 0 0;min-height:15px}
+
+  .alert{background:var(--warn-soft);border:1px solid #ecd0c7;border-radius:17px;padding:18px;margin-top:12px}
+  .alert h2{color:var(--warn);font-size:15px;margin:0 0 8px;font-weight:600}
+  .alert p{margin:0 0 12px;font-size:13.5px;color:#6b4034}
+  .alert label.lbl{color:#8a5a4c}
+
+  section.refs{margin-top:22px}
+  section.refs > h2{font-size:15px;margin:0 0 12px;font-weight:600}
+  .refblock{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:14px 16px;margin-bottom:9px}
+  .refblock h3{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 7px;font-weight:700}
+  .refblock dl{margin:0;font-size:13.5px}
+  .refblock dt{font-weight:600;margin-top:8px}
+  .refblock dt:first-child{margin-top:0}
+  .refblock dd{margin:1px 0 0;color:var(--muted)}
+  .refblock ul{margin:0;padding-left:17px;font-size:13.5px;color:var(--muted)}
+  .refblock li{margin-bottom:5px}
+  .refblock p{margin:0;font-size:13.5px;color:var(--muted)}
+
+  footer{margin-top:24px;padding-top:16px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+  footer p{margin:0 0 10px}
+  .reset{background:none;border:none;padding:0;font:inherit;font-size:12px;color:var(--muted);text-decoration:underline;cursor:pointer}
+  .noscript{margin-top:16px;padding:14px 16px;border-radius:13px;background:#f7f1e6;border:1px solid #e9dec9;font-size:13.5px;color:#5c5140}
+
+  @media (min-width:520px){ h1{font-size:34px} }
+  @media print{
+    body{background:#fff}
+    .strip,.noscript,.reset,.action{display:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <p class="eyebrow">Strahlentherapie · Hautpflege</p>
+    <h1 class="serif" id="dayTitle">Hautpflege während der Bestrahlung</h1>
+    <p class="sub" id="daySub">14.12.2026 bis 06.01.2027 · 16 Bestrahlungen</p>
+    <div class="prog"><i id="bar"></i></div>
+    <p class="progtext"><span id="progText">Tagesplan wird geladen</span><span id="phaseText"></span></p>
+    <nav class="strip" id="strip" aria-label="Behandlungstage"></nav>
+  </header>
+
+  <noscript>
+    <div class="noscript">Für diesen Tagesplan wird JavaScript benötigt. Bitte erlauben Sie Skripte für diese Seite, dann erscheinen die Schritte zum Abhaken.</div>
+  </noscript>
+
+  <div id="notice"></div>
+
+  <ul class="steps" id="steps"></ul>
+
+  <section class="card">
+    <h2>Hautbefund notieren</h2>
+    <label class="lbl" for="note">Was sehen Sie heute im Feld?</label>
+    <textarea id="note" placeholder="Rötung, Trockenheit, Falte, offene Stelle …"></textarea>
+    <p class="saved" id="saved"></p>
+  </section>
+
+  <section class="alert">
+    <h2>Offene oder nässende Stelle</h2>
+    <p>Dann keine Creme mehr darauf. Am selben Tag in der Praxis anrufen, dort gehören spezielle Wundauflagen hin.</p>
+    <label class="lbl" for="phone">Telefon der Praxis</label>
+    <input class="field" id="phone" type="tel" inputmode="tel" placeholder="hier eintragen" autocomplete="off">
+  </section>
+
+  <section class="card">
+    <h2>Nachsorge 07. bis 20.01.2027</h2>
+    <p style="font-size:13.5px;color:#857b70;margin:0 0 2px">In diesen zwei Wochen ist die Reaktion am stärksten. Antippen, um den Tag zu öffnen.</p>
+    <nav class="strip" id="stripAfter" aria-label="Nachsorgetage"></nav>
+  </section>
+
+  <section class="refs">
+    <h2>Produkte und Regeln</h2>
+
+    <div class="refblock">
+      <h3>Waschen</h3>
+      <dl>
+        <dt>Balea MED Ultra Sensitive Waschgel</dt>
+        <dd>dm, parfümfrei, seifenfrei, pH-hautneutral</dd>
+        <dt>Eucerin pH5 Waschlotion oder Duschöl</dt>
+        <dd>Apotheke, rückfettend, pH 5. Das Öl bei trockener Haut</dd>
+      </dl>
+    </div>
+
+    <div class="refblock">
+      <h3>Eincremen, solange die Haut intakt ist</h3>
+      <dl>
+        <dt>Dexeryl Creme</dt>
+        <dd>Apotheke, parfümfrei, ohne Wollwachsalkohole</dd>
+        <dt>Eucerin UreaRepair PLUS Lotion 5 % oder Excipial U Lipolotio</dt>
+        <dd>2 bis 5 % Urea, wie in der Leitlinie genannt</dd>
+      </dl>
+    </div>
+
+    <div class="refblock">
+      <h3>Sobald die Haut rot ist</h3>
+      <dl>
+        <dt>La Roche-Posay Lipikar Baume AP+M</dt>
+        <dd>ohne Urea, ohne Parfüm. Urea brennt auf gereizter Haut</dd>
+        <dt>Dexeryl Creme</dt>
+        <dd>Rückfalloption, meist vorrätig</dd>
+      </dl>
+    </div>
+
+    <div class="refblock">
+      <h3>Nur auf Rezept</h3>
+      <dl>
+        <dt>Mometason 0,1 % Creme</dt>
+        <dd>In der Praxis anfordern. Bei geplantem Boost und Falte unter der Brust</dd>
+        <dt>Mepitel Film oder Hydrofilm</dt>
+        <dd>Wird von der Praxis aufgelegt, nicht selbst kaufen. Nachfragen</dd>
+      </dl>
+    </div>
+
+    <div class="refblock">
+      <h3>Nicht anwenden</h3>
+      <ul>
+        <li>Zinkpaste, Silbercreme, Betaisodona, Ringelblume, Arnika</li>
+        <li>Puder in der Unterbrustfalte, Deo mit Parfüm, Peelings, Rasur</li>
+        <li>Kühlende Gels und Aloe-Produkte mit Alkohol</li>
+      </ul>
+    </div>
+
+    <div class="refblock">
+      <h3>Regeln</h3>
+      <ul>
+        <li>Tupfen statt reiben, das Feld nicht direkt anstrahlen</li>
+        <li>Termine vor 09:00 Uhr: morgens nicht eincremen</li>
+        <li>Unterbrustfalte nach dem Waschen sorgfältig trocken tupfen</li>
+        <li>LSF 50 plus textile Abdeckung, mindestens 12 Monate</li>
+        <li>Selen und Zink pausiert lassen, bis mindestens zwei Wochen nach dem 06.01.2027</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>
+    <p id="summary">Stand 15.12.2026</p>
+    <p>Grundlage ist das Terminblatt der radiotherapie dresden. Die Haken werden nur auf diesem Gerät im Browser gespeichert, nichts wird übertragen.</p>
+    <p class="action"><button class="reset" id="resetBtn" type="button">Diesen Tag zurücksetzen</button></p>
+  </footer>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var KEY = "hautpflege-radiatio-2026-v1";
+
+  var STEP = {
+    wash:    {t:"Waschen",                        h:"Lauwarm, pH-neutrale Waschlotion. Feld nicht direkt anstrahlen."},
+    fold:    {t:"Unterbrustfalte trocken tupfen", h:"Dort beginnt die Reaktion meist zuerst."},
+    before:  {t:"Creme vor der Sitzung",          h:"Dünn, mit Abstand zum Termin."},
+    after:   {t:"Creme nach der Sitzung",         h:"Haut tupfen, nicht reiben. Dann dünn cremen."},
+    evening: {t:"Creme abends",                   h:"Noch eine dünne Schicht."},
+    cream:   {t:"Creme, 1 bis 2× am Tag",         h:"Dünn auftragen, gut verteilen."},
+    corti:   {t:"Kortisoncreme",                  h:"Dünn, nach Verordnung der Praxis."},
+    check:   {t:"Haut kontrollieren",             h:"Feld und Falte im Spiegel ansehen."}
+  };
+
+  var DAYS = [
+    {d:"2026-12-14", k:"rt",    t:"11:00", n:1,  note:"Start der Serie. Falls noch nicht geschehen, heute das Rezept für die Kortisoncreme anfordern."},
+    {d:"2026-12-15", k:"rt",    t:"16:15", n:2},
+    {d:"2026-12-16", k:"rt",    t:"17:50", n:3},
+    {d:"2026-12-17", k:"rt",    t:"16:15", n:4},
+    {d:"2026-12-18", k:"rt",    t:"16:15", n:5},
+    {d:"2026-12-19", k:"pause"},
+    {d:"2026-12-20", k:"pause"},
+    {d:"2026-12-21", k:"rt",    t:"17:10", n:6},
+    {d:"2026-12-22", k:"rt",    t:"16:30", n:7},
+    {d:"2026-12-23", k:"rt",    t:"14:45", n:8,  note:"Ab jetzt kann die Rötung sichtbar werden. Täglich kontrollieren."},
+    {d:"2026-12-24", k:"pause"},
+    {d:"2026-12-25", k:"pause"},
+    {d:"2026-12-26", k:"pause"},
+    {d:"2026-12-27", k:"rt",    t:"07:50", n:9,  note:"Früher Termin. Morgens nicht eincremen, nur waschen und trocken tupfen."},
+    {d:"2026-12-28", k:"rt",    t:"12:20", n:10, note:"Ab heute reizarme Creme statt Urea. Sobald die Haut gerötet ist, brennt Urea."},
+    {d:"2026-12-29", k:"rt",    t:"13:30", n:11},
+    {d:"2026-12-30", k:"rt",    t:"12:35", n:12, note:"Halbzeit der Serie. Reaktion fotografieren, um den Verlauf zu vergleichen."},
+    {d:"2026-12-31", k:"pause"},
+    {d:"2027-01-01", k:"pause"},
+    {d:"2027-01-02", k:"pause"},
+    {d:"2027-01-03", k:"rt",    t:"08:35", n:13, note:"Letzte Woche. Die stärkste Reaktion kommt meist erst nach dem Ende."},
+    {d:"2027-01-04", k:"rt",    t:"17:30", n:14},
+    {d:"2027-01-05", k:"rt",    t:"16:20", n:15},
+    {d:"2027-01-06", k:"rt",    t:"08:50", n:16, note:"Letzte Bestrahlung. Um 09:10 Uhr Arztgespräch: Boost, Kortison, Nachsorge klären."}
+  ];
+  var i;
+  for (i = 7; i <= 20; i++) DAYS.push({d:"2027-01-" + (i < 10 ? "0" + i : i), k:"nach"});
+
+  var WD  = ["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag"];
+  var WDS = ["So","Mo","Di","Mi","Do","Fr","Sa"];
+  var MON = ["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
+
+  function parseISO(s){
+    var p = s.split("-");
+    return new Date(+p[0], +p[1] - 1, +p[2]);
+  }
+  function isoOf(dt){
+    var m = dt.getMonth() + 1, d = dt.getDate();
+    return dt.getFullYear() + "-" + (m < 10 ? "0" + m : m) + "-" + (d < 10 ? "0" + d : d);
+  }
+  function mins(t){
+    var p = t.split(":");
+    return (+p[0]) * 60 + (+p[1]);
+  }
+  function creamOf(day){
+    if (day.k === "nach") return "reizarm";
+    return day.d < "2026-12-28" ? "Urea" : "reizarm";
+  }
+  function stepsOf(day){
+    var s = ["wash", "fold"];
+    if (day.k === "rt"){
+      var early = mins(day.t) < 9 * 60;
+      if (!early) s.push("before");
+      s.push("after");
+      if (mins(day.t) < 15 * 60) s.push("evening");
+    } else {
+      s.push("cream");
+    }
+    s.push("corti", "check");
+    return s;
+  }
+
+  var state = {checks:{}, notes:{}, phone:""};
+  var storageOK = true;
+  try {
+    var raw = localStorage.getItem(KEY);
+    if (raw){
+      var p = JSON.parse(raw);
+      if (p && typeof p === "object"){
+        state.checks = p.checks || {};
+        state.notes  = p.notes  || {};
+        state.phone  = p.phone  || "";
+      }
+    }
+  } catch(e){ storageOK = false; }
+
+  function save(){
+    if (!storageOK) return;
+    try { localStorage.setItem(KEY, JSON.stringify(state)); }
+    catch(e){ storageOK = false; }
+  }
+
+  var todayISO = isoOf(new Date());
+  var sel = 0;
+  for (i = 0; i < DAYS.length; i++){
+    if (DAYS[i].d >= todayISO){ sel = i; break; }
+    if (i === DAYS.length - 1) sel = i;
+  }
+  if (DAYS[0].d > todayISO) sel = 0;
+
+  var elTitle = document.getElementById("dayTitle");
+  var elSub   = document.getElementById("daySub");
+  var elBar   = document.getElementById("bar");
+  var elProg  = document.getElementById("progText");
+  var elPhase = document.getElementById("phaseText");
+  var elStrip = document.getElementById("strip");
+  var elStripA= document.getElementById("stripAfter");
+  var elSteps = document.getElementById("steps");
+  var elNotice= document.getElementById("notice");
+  var elNote  = document.getElementById("note");
+  var elSaved = document.getElementById("saved");
+  var elPhone = document.getElementById("phone");
+  var elSum   = document.getElementById("summary");
+
+  function keyFor(day, sid){ return day.d + "|" + sid; }
+  function doneCount(day){
+    var s = stepsOf(day), c = 0, j;
+    for (j = 0; j < s.length; j++) if (state.checks[keyFor(day, s[j])]) c++;
+    return c;
+  }
+  function dayState(day){
+    var total = stepsOf(day).length, c = doneCount(day);
+    if (c === 0) return "open";
+    return c >= total ? "done" : "partial";
+  }
+
+  function buildChip(day, index){
+    var dt = parseISO(day.d);
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "chip";
+    b.setAttribute("data-state", dayState(day));
+    if (index === sel) b.setAttribute("aria-current", "true");
+    b.setAttribute("aria-label", WD[dt.getDay()] + ", " + dt.getDate() + ". " + MON[dt.getMonth()] +
+      (day.k === "rt" ? ", Bestrahlung " + day.n : ", keine Bestrahlung"));
+    var label = day.k === "rt" ? day.n : dt.getDate();
+    b.innerHTML = '<span class="wd">' + WDS[dt.getDay()] + '</span><span class="dn">' + label + '</span><span class="dot"></span>';
+    b.addEventListener("click", function(){
+      sel = index;
+      render();
+      window.scrollTo({top:0, behavior:"smooth"});
+    });
+    return b;
+  }
+
+  function renderStrips(){
+    elStrip.innerHTML = "";
+    elStripA.innerHTML = "";
+    var j;
+    for (j = 0; j < DAYS.length; j++){
+      if (DAYS[j].k === "nach") continue;
+      elStrip.appendChild(buildChip(DAYS[j], j));
+    }
+    for (j = 0; j < DAYS.length; j++){
+      if (DAYS[j].k !== "nach") continue;
+      elStripA.appendChild(buildChip(DAYS[j], j));
+    }
+  }
+
+  function renderDay(){
+    var day = DAYS[sel];
+    var dt = parseISO(day.d);
+    elTitle.textContent = WD[dt.getDay()] + ", " + dt.getDate() + ". " + MON[dt.getMonth()];
+
+    var parts = [];
+    if (day.k === "rt") parts.push("<b>Bestrahlung " + day.n + " von 16</b> · " + day.t + " Uhr");
+    else if (day.k === "pause") parts.push("<b>Keine Bestrahlung</b> · Pausentag");
+    else parts.push("<b>Nachsorge</b> · keine Bestrahlung mehr");
+    if (day.d === todayISO) parts.push("heute");
+    elSub.innerHTML = parts.join(" · ");
+
+    var s = stepsOf(day), c = doneCount(day), j;
+    elBar.style.width = (s.length ? (c / s.length * 100) : 0) + "%";
+    elProg.textContent = c + " von " + s.length + " Schritten";
+    elPhase.textContent = "Pflege mit " + creamOf(day);
+
+    elSteps.innerHTML = "";
+    for (j = 0; j < s.length; j++){
+      var sid = s[j];
+      var def = STEP[sid];
+      var li = document.createElement("li");
+      var lbl = document.createElement("label");
+      lbl.className = "step";
+
+      var cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = !!state.checks[keyFor(day, sid)];
+      cb.addEventListener("change", (function(sidLocal){
+        return function(ev){
+          var k = keyFor(DAYS[sel], sidLocal);
+          if (ev.target.checked) state.checks[k] = true;
+          else delete state.checks[k];
+          save();
+          renderProgress();
+          renderStrips();
+          renderSummary();
+        };
+      })(sid));
+
+      var box = document.createElement("span");
+      box.className = "box";
+      box.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.2 5.2L20 6.5" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+      var txt = document.createElement("span");
+      txt.className = "txt";
+      var tt = document.createElement("span");
+      tt.className = "t";
+      tt.textContent = def.t;
+      var hh = document.createElement("span");
+      hh.className = "h";
+      hh.textContent = def.h;
+      txt.appendChild(tt);
+      txt.appendChild(hh);
+
+      lbl.appendChild(cb);
+      lbl.appendChild(box);
+      lbl.appendChild(txt);
+
+      if (sid === "before" || sid === "after" || sid === "evening" || sid === "cream"){
+        var tg = document.createElement("span");
+        tg.className = "tag";
+        tg.textContent = creamOf(day);
+        lbl.appendChild(tg);
+      }
+      li.appendChild(lbl);
+      elSteps.appendChild(li);
+    }
+
+    elNotice.innerHTML = "";
+    if (day.note){
+      var n = document.createElement("div");
+      n.className = "notice";
+      n.textContent = day.note;
+      elNotice.appendChild(n);
+    }
+    if (day.k === "rt" && mins(day.t) < 9 * 60){
+      var e = document.createElement("div");
+      e.className = "notice";
+      e.innerHTML = "<b>Früher Termin:</b> morgens nur waschen und trocken tupfen, keine Creme vor der Sitzung.";
+      elNotice.appendChild(e);
+    }
+
+    elNote.value = state.notes[day.d] || "";
+    elSaved.textContent = "";
+    if (!storageOK) elSaved.textContent = "Auf diesem Gerät steht kein Speicher zur Verfügung. Haken gelten nur bis zum Schließen der Seite.";
+  }
+
+  function renderProgress(){
+    var day = DAYS[sel];
+    var s = stepsOf(day), c = doneCount(day);
+    elBar.style.width = (s.length ? (c / s.length * 100) : 0) + "%";
+    elProg.textContent = c + " von " + s.length + " Schritten";
+  }
+
+  function renderSummary(){
+    var sessions = 0, allDone = 0, j, k, notes = 0;
+    for (j = 0; j < DAYS.length; j++){
+      if (DAYS[j].k !== "rt") continue;
+      sessions++;
+      if (dayState(DAYS[j]) === "done") allDone++;
+    }
+    for (k in state.notes){ if (state.notes.hasOwnProperty(k) && state.notes[k]) notes++; }
+    elSum.textContent = allDone + " von " + sessions + " Behandlungstagen vollständig abgehakt" +
+      (notes ? " · " + notes + (notes === 1 ? " Notiz" : " Notizen") : "") + " · Stand 15.12.2026";
+  }
+
+  function render(){
+    renderDay();
+    renderStrips();
+    renderSummary();
+  }
+
+  elNote.addEventListener("input", function(){
+    var v = elNote.value;
+    var d = DAYS[sel].d;
+    if (v && v.replace(/\s/g, "") !== "") state.notes[d] = v;
+    else delete state.notes[d];
+    save();
+    elSaved.textContent = "gespeichert";
+    window.setTimeout(function(){ elSaved.textContent = ""; }, 1400);
+    renderSummary();
+  });
+
+  elPhone.value = state.phone;
+  elPhone.addEventListener("input", function(){
+    state.phone = elPhone.value;
+    save();
+  });
+
+  document.getElementById("resetBtn").addEventListener("click", function(){
+    var day = DAYS[sel];
+    if (!window.confirm("Alle Haken und die Notiz für diesen Tag entfernen?")) return;
+    var s = stepsOf(day), j;
+    for (j = 0; j < s.length; j++) delete state.checks[keyFor(day, s[j])];
+    delete state.notes[day.d];
+    save();
+    render();
+  });
+
+  render();
+
+  var cur = elStrip.querySelector('[aria-current="true"]');
+  if (cur && cur.scrollIntoView){
+    try { cur.scrollIntoView({inline:"center", block:"nearest"}); } catch(e){}
+  }
+})();
+</script>
+</body>
+</html>
